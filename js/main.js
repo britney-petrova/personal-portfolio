@@ -195,14 +195,23 @@ const JOURNEY = [
         const item = document.createElement('article');
         item.className = 'tl-item ' + (i % 2 ? 'right' : 'left');
         item.style.setProperty('--accent', e.accent);
+        const num = String(i + 1).padStart(2, '0');
         item.innerHTML = `
             <div class="tl-card reveal" style="--d:.05s">
-                <span class="tl-when${e.live ? ' live' : ''}">${e.when}</span>
-                <h3>${e.title}</h3>
-                <p class="tl-place">${e.place}</p>
-                <ul>${e.points.map(p => `<li>${p}</li>`).join('')}</ul>
-                ${e.note ? `<p class="tl-note">${e.note}</p>` : ''}
-                <div class="chips">${e.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+                <div class="tl-inner">
+                    <div class="tl-head">
+                        <span class="tl-stop">✈ Stop ${num}</span>
+                        <span class="tl-when${e.live ? ' live' : ''}">${e.when}</span>
+                    </div>
+                    <div class="tl-body">
+                        <h3>${e.title}</h3>
+                        <p class="tl-place">${e.place}</p>
+                        <ul>${e.points.map(p => `<li>${p}</li>`).join('')}</ul>
+                        ${e.note ? `<p class="tl-note">${e.note}</p>` : ''}
+                        <div class="chips">${e.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+                    </div>
+                    <span class="tl-ghost" aria-hidden="true">${e.icon}</span>
+                </div>
             </div>
             <span class="tl-node" aria-hidden="true">${e.icon}</span>`;
         box.appendChild(item);
@@ -279,6 +288,92 @@ const JOURNEY = [
     addEventListener('resize', layout);
     if (window.ResizeObserver) new ResizeObserver(layout).observe(box);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+})();
+
+/* ---------- journey: cards tilt toward the pointer, with a moving shine ---------- */
+(function cardTilt() {
+    if (reduceMotion || !matchMedia('(hover: hover)').matches) return;
+    $$('.tl-card').forEach(card => {
+        const inner = $('.tl-inner', card);
+        card.addEventListener('pointermove', e => {
+            const r = card.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+            inner.style.setProperty('--ry', ((x - 0.5) * 8).toFixed(2) + 'deg');
+            inner.style.setProperty('--rx', ((0.5 - y) * 6).toFixed(2) + 'deg');
+            inner.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+            inner.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+        });
+        card.addEventListener('pointerleave', () => { inner.style.setProperty('--rx', '0deg'); inner.style.setProperty('--ry', '0deg'); });
+    });
+})();
+
+/* ---------- journey: animated sky (clouds, stars, shooting stars, moon) ---------- */
+(function buildSky() {
+    const fx = $('#skyFx'), section = $('#journey');
+    if (!fx) return;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const h = section.offsetHeight || 1800;
+
+    // three layers of clouds: far (small, slow), middle, near (big, faster). They also shift as you scroll.
+    const LAYERS = [
+        { name: 'back',  shift: -40,  count: 5, w: [110, 160], op: [0.45, 0.6],  dur: [110, 140] },
+        { name: 'mid',   shift: -100, count: 5, w: [170, 230], op: [0.6, 0.75],  dur: [75, 100] },
+        { name: 'front', shift: -170, count: 4, w: [260, 340], op: [0.8, 0.95],  dur: [50, 70] }
+    ];
+    const layerEls = LAYERS.map(L => {
+        const layer = document.createElement('div');
+        layer.className = 'fx-layer';
+        for (let i = 0; i < L.count; i++) {
+            const c = document.createElement('i');
+            const dur = rnd(...L.dur);
+            c.className = 'fx-cloud';
+            c.style.cssText = `--w:${rnd(...L.w).toFixed(0)}px;--o:${rnd(...L.op).toFixed(2)};top:${(4 + (i + Math.random() * 0.7) * (88 / L.count)).toFixed(1)}%;animation-duration:${dur.toFixed(0)}s;animation-delay:${(-Math.random() * dur).toFixed(1)}s`;
+            if (reduceMotion) { c.style.left = rnd(0, 85).toFixed(0) + '%'; c.style.animation = 'none'; }
+            layer.appendChild(c);
+        }
+        fx.appendChild(layer);
+        return layer;
+    });
+
+    // stars: little glowing dots and 4-point sparkles, each twinkling on its own beat
+    const stars = document.createElement('div');
+    stars.className = 'fx-stars';
+    const COLORS = ['#ffffff', '#ffffff', '#ffc83d', '#ff7aa8', '#a98bff'];
+    for (let i = 0; i < Math.round(h / 26); i++) {
+        const s = document.createElement('i');
+        const sparkle = Math.random() < 0.4;
+        const size = sparkle ? rnd(9, 18) : rnd(2, 4.5);
+        const col = COLORS[Math.floor(Math.random() * COLORS.length)];
+        s.className = 'fx-star' + (sparkle ? ' sparkle' : '');
+        s.style.cssText = `left:${rnd(1, 99).toFixed(1)}%;top:${rnd(0.5, 99.5).toFixed(1)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;background:${col};color:${col};animation-duration:${rnd(2.4, 5.2).toFixed(1)}s;animation-delay:${(-Math.random() * 5).toFixed(1)}s`;
+        stars.appendChild(s);
+    }
+    fx.appendChild(stars);
+
+    // a few shooting stars
+    for (let i = 0; i < 3; i++) {
+        const sh = document.createElement('b');
+        sh.className = 'fx-shoot';
+        sh.style.cssText = `top:${rnd(3, 70).toFixed(0)}%;left:${rnd(35, 95).toFixed(0)}%;animation-delay:${(i * 4.5 + rnd(0, 3)).toFixed(1)}s;animation-duration:${rnd(11, 16).toFixed(0)}s`;
+        fx.appendChild(sh);
+    }
+
+    // a little crescent moon
+    const moon = document.createElement('i');
+    moon.className = 'fx-moon';
+    fx.appendChild(moon);
+
+    // parallax: the layers drift at different speeds as the section scrolls past
+    if (!reduceMotion) {
+        const move = () => {
+            const r = section.getBoundingClientRect();
+            const p = (innerHeight - r.top) / (innerHeight + r.height) - 0.5;   // -0.5 to 0.5
+            layerEls.forEach((el, i) => el.style.setProperty('--py', (p * LAYERS[i].shift).toFixed(1) + 'px'));
+            stars.style.setProperty('--py', (p * -25).toFixed(1) + 'px');
+        };
+        addEventListener('scroll', move, { passive: true });
+        move();
+    }
 })();
 
 /* ---------- scroll reveal ---------- */

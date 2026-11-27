@@ -414,30 +414,39 @@ p { color: var(--muted); }
 .sky-band {
     position: relative; isolation: isolate; overflow: hidden;
     margin: 3rem 14px; border-radius: 56px;
-    background: linear-gradient(180deg, #e8deff 0%, #f1e5ff 45%, #ffe3f0 100%);
+    background: linear-gradient(180deg, #d8c8ff 0%, #e8d8ff 45%, #ffd3e8 100%);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 30px 60px -40px rgba(120, 60, 160, 0.45);
 }
 .sky-band > .wrap { position: relative; z-index: 1; }
 /* soft clouds drifting behind everything */
-.sky-band::before {
-    content: ""; position: absolute; inset: -10% 0; z-index: -1; pointer-events: none;
-    background:
-        radial-gradient(180px 54px at 10% 12%, rgba(255,255,255,0.75), transparent 72%),
-        radial-gradient(240px 70px at 86% 26%, rgba(255,255,255,0.65), transparent 72%),
-        radial-gradient(200px 60px at 18% 52%, rgba(255,255,255,0.6), transparent 72%),
-        radial-gradient(260px 74px at 92% 70%, rgba(255,255,255,0.7), transparent 72%),
-        radial-gradient(190px 56px at 14% 90%, rgba(255,255,255,0.65), transparent 72%);
-    animation: sky-drift 40s ease-in-out infinite alternate;
+/* ---- animated sky behind the timeline ---- */
+.sky-fx { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.fx-layer, .fx-stars { position: absolute; inset: -12% 0; translate: 0 var(--py, 0px); }
+
+.fx-cloud {
+    position: absolute; left: -340px; width: var(--w); height: calc(var(--w) * 0.3);
+    border-radius: 999px; background: #fff; opacity: var(--o);
+    filter: drop-shadow(0 10px 14px rgba(150, 110, 210, 0.25));
+    animation: fx-drift 80s linear infinite;
 }
-@keyframes sky-drift { to { transform: translateX(40px); } }
-/* tiny sparkles */
-.sky-band::after {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background-image: radial-gradient(rgba(255,255,255,0.95) 1.6px, transparent 2px);
-    background-size: 90px 90px; background-position: 20px 30px;
-    -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000, transparent 75%);
-    mask-image: radial-gradient(ellipse at 50% 40%, #000, transparent 75%);
+.fx-cloud::before, .fx-cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+.fx-cloud::before { width: 42%; aspect-ratio: 1; left: 14%; bottom: 35%; }
+.fx-cloud::after  { width: 56%; aspect-ratio: 1; left: 36%; bottom: 20%; }
+@keyframes fx-drift { to { translate: calc(100vw + 380px) 0; } }
+
+.fx-star { position: absolute; border-radius: 50%; opacity: 0.9; box-shadow: 0 0 8px 1px currentColor; animation: fx-twinkle 3.6s ease-in-out infinite; }
+.fx-star.sparkle { border-radius: 0; box-shadow: none; filter: drop-shadow(0 0 4px currentColor); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+@keyframes fx-twinkle { 50% { opacity: 0.15; transform: scale(0.55) rotate(25deg); } }
+
+.fx-shoot { position: absolute; width: 120px; height: 3px; border-radius: 3px; rotate: 28deg; opacity: 0; background: linear-gradient(90deg, #fff, rgba(255, 122, 168, 0.8), transparent); filter: drop-shadow(0 0 6px #ff7aa8); animation: fx-shoot 12s ease-in infinite; }
+@keyframes fx-shoot {
+    0%, 86% { opacity: 0; translate: 0 0; }
+    88% { opacity: 1; }
+    100% { opacity: 0; translate: -260px 140px; }
 }
+
+.fx-moon { position: absolute; top: 5%; right: 9%; width: 64px; height: 64px; border-radius: 50%; box-shadow: inset -18px -5px 0 0 #fff3c4, 0 0 36px 6px rgba(255, 243, 196, 0.6); animation: fx-moon 8s ease-in-out infinite; }
+@keyframes fx-moon { 50% { transform: translateY(-12px) rotate(-10deg); } }
 
 .timeline { position: relative; display: grid; gap: 2.4rem; padding: 0.5rem 0 1rem; }
 .tl-svg { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; pointer-events: none; }
@@ -460,27 +469,49 @@ p { color: var(--muted); }
 }
 .tl-node.on { transform: scale(1.12); border-color: var(--accent); filter: none; opacity: 1; box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent), 0 8px 16px -8px rgba(120, 40, 80, 0.4); }
 
-/* clean white glossy cards with a coloured top edge */
-.tl-card {
+/* boarding-pass cards: perforated edge, "Stop 01" header, tilt + shine on hover */
+.tl-card { position: relative; filter: drop-shadow(0 18px 22px rgba(100, 50, 140, 0.28)); }
+.tl-inner {
+    --n: calc(3.2rem - 1px);                        /* height of the header, where the perforation sits */
     position: relative; overflow: hidden;
-    padding: 1.5rem 1.6rem; border-radius: var(--radius);
+    border-radius: var(--radius);
     background: linear-gradient(145deg, #ffffff, #fff4f9);
-    border: 1px solid #fff; border-top: 5px solid var(--accent);
-    box-shadow: inset 0 1px 0 #fff, 0 18px 34px -20px rgba(100, 50, 140, 0.45);
-    transition: transform 0.4s cubic-bezier(.3,1.4,.5,1), box-shadow 0.4s;
+    border: 1px solid #fff;
+    /* round notches cut out of the left and right edges, like a ticket */
+    -webkit-mask: radial-gradient(circle 11px at 0 var(--n), transparent 10.5px, #000 11px), radial-gradient(circle 11px at 100% var(--n), transparent 10.5px, #000 11px);
+    -webkit-mask-composite: source-in;
+    mask: radial-gradient(circle 11px at 0 var(--n), transparent 10.5px, #000 11px), radial-gradient(circle 11px at 100% var(--n), transparent 10.5px, #000 11px);
+    mask-composite: intersect;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+    transition: transform 0.25s ease-out;
 }
-.tl-card > * { position: relative; z-index: 1; }
-.tl-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(120deg, rgba(255,255,255,0.9) 0%, transparent 38%); }
-.tl-card:hover { transform: translateY(-4px); }
-.tl-when { display: inline-block; font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.04em; padding: 3px 12px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, #fff); margin-bottom: 0.7rem; }
+.tl-card:hover .tl-inner { --lift: -5px; }
+.tl-inner::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; background: linear-gradient(120deg, rgba(255,255,255,0.85) 0%, transparent 34%); }
+/* shine that follows the pointer */
+.tl-inner::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 0.3s; background: radial-gradient(circle at var(--gx, 30%) var(--gy, 0%), rgba(255,255,255,0.9), transparent 46%); }
+.tl-card:hover .tl-inner::after { opacity: 1; }
+
+.tl-head {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    height: 3.2rem; padding: 0 1.5rem;
+    background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 38%, #fff), color-mix(in srgb, var(--accent) 12%, #fff));
+    border-bottom: 2px dashed color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.tl-stop { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
+.tl-when { font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.03em; padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,0.75); }
 .tl-when.live::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #2fc77a; animation: pulse-dot 1.8s ease-in-out infinite; }
 @keyframes pulse-dot { 50% { box-shadow: 0 0 0 6px rgba(47, 199, 122, 0.2); } }
+
+.tl-body { position: relative; z-index: 1; padding: 1.2rem 1.6rem 1.5rem; }
+/* big faded emoji in the corner */
+.tl-ghost { position: absolute; right: -0.3rem; bottom: -0.9rem; z-index: 0; font-size: 6.5rem; line-height: 1; opacity: 0.11; rotate: -12deg; pointer-events: none; }
 .tl-card h3 { font-family: var(--display); font-size: 1.3rem; line-height: 1.25; }
 .tl-place { margin: 0.15rem 0 0.8rem; font-size: 0.92rem; color: var(--muted); }
 .tl-card ul { list-style: none; display: grid; gap: 0.5rem; margin-bottom: 0.9rem; }
 .tl-card li { position: relative; padding-left: 1.2rem; font-size: 0.93rem; color: var(--ink); line-height: 1.55; }
 .tl-card li::before { content: "✦"; position: absolute; left: 0; top: 0; font-size: 0.7rem; line-height: 1.9; color: var(--accent); }
-.tl-card .chip { background: color-mix(in srgb, var(--accent) 14%, #fff); }
+.tl-card .chip { background: color-mix(in srgb, var(--accent) 16%, #fff); }
 .tl-note { margin: -0.3rem 0 0.8rem; font-size: 0.8rem; font-style: italic; color: var(--muted); }
 .js .tl-item.left .tl-card.reveal { transform: translateX(-34px); }
 .js .tl-item.right .tl-card.reveal { transform: translateX(34px); }
