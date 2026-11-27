@@ -133,28 +133,31 @@ const MARQUEE = ['Python', 'Java', 'FastAPI', 'Claude API', 'LLM workflows', 'RE
     stats.forEach(s => observer.observe(s));
 })();
 
-/* ---------- journey timeline ---------- */
-// To add or edit an entry, change this list. The newest entry goes first.
+/* ---------- journey: a paper plane flies along the path as you scroll ---------- */
+// To add or edit a stop, change this list. Oldest first: the plane flies down to "Now".
 const JOURNEY = [
     {
-        when: 'Now', icon: '📚', color: 'c-butter', live: true,
-        title: 'Harvard CS50AI',
-        place: 'Self-study · online',
-        points: ['Working through search, knowledge, probability, optimisation, neural networks and NLP.'],
-        tags: ['Python', 'AI']
-    },
-    {
-        when: 'Jul – Sep 2026', icon: '🧪', color: 'c-mint',
-        title: 'Futures Business Intern, Applied AI R&D',
-        place: 'Clarivate · London',
+        when: '2022 – 2024', icon: '🌍', accent: '#ffc83d',
+        title: 'International Baccalaureate',
+        place: 'British School of Sofia, Bulgaria',
         points: [
-            'Built a Materials Substitution Intelligence Engine that ranks 6 rare-earth magnet substitutes using Web of Science and Derwent data.',
-            '93% of the engine’s scoring rationales were validated, and I prepared it for a live demo with Mercedes-Benz stakeholders.'
+            'Finished school in Sofia, then moved to London to study Computer Science.',
+            'Duke of Edinburgh’s Bronze Award (2022).'
         ],
-        tags: ['Python', 'Flask', 'Applied AI']
+        tags: ['IB Diploma']
     },
     {
-        when: 'Jan – May 2026', icon: '🤖', color: 'c-pink',
+        when: '2024 – 2027', icon: '🎓', accent: '#a98bff',
+        title: 'BSc Computer Science',
+        place: 'City St George’s, University of London',
+        points: [
+            'First-Class average so far.',
+            'Team project: a pharmacy management system built by 7 developers across 3 teams.'
+        ],
+        tags: ['Algorithms', 'Software engineering', 'Databases']
+    },
+    {
+        when: 'Jan – May 2026', icon: '🤖', accent: '#ff7aa8',
         title: 'Junior Software Engineer',
         place: 'Revenanas',
         points: [
@@ -165,34 +168,35 @@ const JOURNEY = [
         note: 'Private client work, so no public links.'
     },
     {
-        when: '2024 – 2027', icon: '🎓', color: 'c-lav',
-        title: 'BSc Computer Science',
-        place: 'City St George’s, University of London',
+        when: 'Jul – Sep 2026', icon: '🧪', accent: '#4fd1a1',
+        title: 'Futures Business Intern, Applied AI R&D',
+        place: 'Clarivate · London',
         points: [
-            'First-Class average so far.',
-            'Team project: a pharmacy management system built by 7 developers across 3 teams.'
+            'Built a Materials Substitution Intelligence Engine that ranks 6 rare-earth magnet substitutes using Web of Science and Derwent data.',
+            '93% of the engine’s scoring rationales were validated, and I prepared it for a live demo with Mercedes-Benz stakeholders.'
         ],
-        tags: ['Algorithms', 'Software engineering', 'Databases']
+        tags: ['Python', 'Flask', 'Applied AI']
     },
     {
-        when: '2022 – 2024', icon: '🌍', color: 'c-butter',
-        title: 'International Baccalaureate',
-        place: 'British School of Sofia, Bulgaria',
-        points: [
-            'Finished school in Sofia, then moved to London to study Computer Science.',
-            'Duke of Edinburgh’s Bronze Award (2022).'
-        ],
-        tags: ['IB Diploma']
+        when: 'Now', icon: '📚', accent: '#ff4f8b', live: true,
+        title: 'Harvard CS50AI',
+        place: 'Self-study · online',
+        points: ['Working through search, knowledge, probability, optimisation, neural networks and NLP.'],
+        tags: ['Python', 'AI']
     }
 ];
 
 (function buildTimeline() {
     const box = $('#timeline');
+    const NS = 'http://www.w3.org/2000/svg';
+
+    // 1) the stops (cards alternate left / right, a round marker sits on the path)
     JOURNEY.forEach((e, i) => {
         const item = document.createElement('article');
         item.className = 'tl-item ' + (i % 2 ? 'right' : 'left');
+        item.style.setProperty('--accent', e.accent);
         item.innerHTML = `
-            <div class="tl-card ${e.color} reveal" style="--d:.05s">
+            <div class="tl-card reveal" style="--d:.05s">
                 <span class="tl-when${e.live ? ' live' : ''}">${e.when}</span>
                 <h3>${e.title}</h3>
                 <p class="tl-place">${e.place}</p>
@@ -203,20 +207,78 @@ const JOURNEY = [
             <span class="tl-node" aria-hidden="true">${e.icon}</span>`;
         box.appendChild(item);
     });
+    const nodes = $$('.tl-node', box);
 
-    // the pink line fills up as you scroll; each dot lights up once reached
-    const fill = $('#tlFill'), nodes = $$('.tl-node', box);
-    function update() {
-        const r = box.getBoundingClientRect();
-        const mark = innerHeight * 0.55;                       // the point on screen the line grows towards
-        const p = Math.min(1, Math.max(0, (mark - r.top) / r.height));
-        fill.style.height = (p * 100) + '%';
-        nodes.forEach(n => n.classList.toggle('on', n.getBoundingClientRect().top + 20 < mark));
+    // 2) the flight path, its pink trail and the paper plane (an SVG laid behind the cards)
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'tl-svg');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `
+        <defs><clipPath id="tlClip"><rect id="tlClipRect" x="-400" y="0" width="3000" height="0"/></clipPath></defs>
+        <path class="tl-base" id="tlBase"/>
+        <path class="tl-trail" id="tlTrail" clip-path="url(#tlClip)"/>`;
+    box.prepend(svg);
+    // the plane lives on its own layer so it flies above the markers
+    const svgTop = document.createElementNS(NS, 'svg');
+    svgTop.setAttribute('class', 'tl-svg tl-top');
+    svgTop.setAttribute('aria-hidden', 'true');
+    svgTop.innerHTML = `
+        <g id="tlPlane" class="tl-plane"><g transform="scale(1.45)"><g class="tl-bob">
+            <path d="M-15,-10 L17,0 L-15,10 L-8,0 Z" fill="#ff8db3"/>
+            <path d="M-8,0 L17,0 L-15,10 Z" fill="#e0336f"/>
+            <path d="M-8,0 L-3,7 L-15,10 Z" fill="#ffc2d8"/>
+            <path d="M-15,-10 L17,0 L-15,10 L-8,0 Z" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="round"/>
+        </g></g></g>`;
+    box.appendChild(svgTop);
+    const base = $('#tlBase'), trail = $('#tlTrail'), plane = $('#tlPlane'), clipRect = $('#tlClipRect');
+
+    let pts = [], samples = [];
+
+    // work out where every marker is, draw a curvy route through them, and sample it
+    function layout() {
+        const b = box.getBoundingClientRect();
+        pts = nodes.map(n => { const r = n.getBoundingClientRect(); return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 }; });
+        const mobile = innerWidth <= 760, swing = mobile ? 14 : 110;
+        let d = `M${pts[0].x} ${pts[0].y}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+            const a = pts[i], c = pts[i + 1], h = c.y - a.y;
+            const dir = mobile || i % 2 === 0 ? 1 : -1;      // swing into the empty side, away from the card
+            d += ` C${a.x + dir * swing} ${a.y + h * 0.25}, ${c.x + dir * swing} ${c.y - h * 0.25}, ${c.x} ${c.y}`;
+        }
+        [svg, svgTop].forEach(el => {
+            el.setAttribute('width', b.width); el.setAttribute('height', b.height);
+            el.setAttribute('viewBox', `0 0 ${b.width} ${b.height}`);
+        });
+        base.setAttribute('d', d); trail.setAttribute('d', d);
+        const len = base.getTotalLength();
+        samples = [];
+        for (let k = 0; k <= 600; k++) { const p = base.getPointAtLength(len * k / 600); samples.push({ x: p.x, y: p.y }); }
+        update();
     }
-    if (reduceMotion) { fill.style.height = '100%'; nodes.forEach(n => n.classList.add('on')); return; }
+
+    // move the plane to wherever the scroll position says it should be
+    function update() {
+        if (!samples.length) return;
+        const r = box.getBoundingClientRect();
+        const last = pts[pts.length - 1];
+        let ty = innerHeight * 0.6 - r.top;                    // the plane sits at this height of the timeline
+        if (r.bottom < innerHeight * 0.92) ty = last.y;        // near the end of the section: land on the last stop
+        if (reduceMotion) ty = last.y;
+        ty = Math.min(last.y, Math.max(pts[0].y, ty));
+        let lo = 0, hi = samples.length - 1;
+        while (lo < hi) { const m = (lo + hi) >> 1; if (samples[m].y < ty) lo = m + 1; else hi = m; }
+        const p = samples[lo], q = samples[Math.min(samples.length - 1, lo + 3)], o = samples[Math.max(0, lo - 3)];
+        const angle = Math.atan2(q.y - o.y, q.x - o.x) * 180 / Math.PI;
+        plane.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${angle})`);
+        clipRect.setAttribute('height', p.y);
+        nodes.forEach((n, i) => n.classList.toggle('on', pts[i].y <= p.y + 2));
+    }
+
+    layout();
     addEventListener('scroll', update, { passive: true });
-    addEventListener('resize', update);
-    update();
+    addEventListener('resize', layout);
+    if (window.ResizeObserver) new ResizeObserver(layout).observe(box);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
 })();
 
 /* ---------- scroll reveal ---------- */
