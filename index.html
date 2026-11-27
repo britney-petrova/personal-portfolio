@@ -13,15 +13,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
     <link rel="stylesheet" href="css/style.css">
 
-    <!-- apply saved / system theme before first paint to avoid a flash -->
-    <script>
-        document.documentElement.classList.add('js');
-        try {
-            var t = localStorage.getItem('theme');
-            if (!t && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
-            if (t) document.documentElement.setAttribute('data-theme', t);
-        } catch (e) {}
-    </script>
+    <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -37,9 +29,6 @@
             <a href="#loves">Loves</a>
             <a href="#contact">Contact</a>
         </nav>
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle day / night">
-            <span class="sun">☀️</span><span class="moon">🌙</span>
-        </button>
     </header>
 
     <main id="main">
