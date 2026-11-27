@@ -140,3 +140,47 @@ const MARQUEE = ['Python', 'Java', 'FastAPI', 'Claude API', 'LLM workflows', 'RE
 
     stats.forEach(s => observer.observe(s));
 })();
+
+/* ---------- scroll reveal ---------- */
+const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); revealObserver.unobserve(entry.target); }
+    });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+$$('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ---------- about: live London clock + greeting ---------- */
+function tickClock() {
+    const now = new Date();
+    const zone = { timeZone: 'Europe/London' };
+    $('#clock').textContent = new Intl.DateTimeFormat('en-GB', { ...zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
+    const hour = +new Intl.DateTimeFormat('en-GB', { ...zone, hour: 'numeric', hourCycle: 'h23' }).format(now);
+    $('#greeting').textContent =
+        hour < 6  ? 'Probably asleep (or debugging) 🌙' :
+        hour < 12 ? 'Good morning! ☕' :
+        hour < 18 ? 'Good afternoon! 🌸' :
+        hour < 22 ? 'Good evening! ✨' : 'Winding down 🌙';
+}
+tickClock();
+setInterval(tickClock, 20000);
+
+/* ---------- about: random fact shuffle ---------- */
+const FACTS = [
+    'I started this site while working through The Odin Project.',
+    'I solely owned the account management package of a 7-person, 3-team Java project.',
+    'My Clarivate prototype ranked 6 rare-earth magnet substitutes for EV motors and defence.',
+    'I unwind with badminton, the gym, long walks and crime documentaries.',
+    'I\'m working through Harvard\'s CS50AI right now.',
+    'I completed the Duke of Edinburgh\'s Bronze Award in 2022.',
+    'I did my IB at the British School of Sofia in Bulgaria.',
+    'One of my pipelines wakes up every 6 hours to read 15 RSS feeds.'
+];
+let lastFact = -1;
+$('#shuffle').addEventListener('click', () => {
+    let n;
+    do { n = Math.floor(Math.random() * FACTS.length); } while (n === lastFact);
+    lastFact = n;
+    const el = $('#fact');
+    el.style.opacity = 0;
+    setTimeout(() => { el.textContent = FACTS[n]; el.style.opacity = 1; }, 160);
+});

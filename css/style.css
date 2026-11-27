@@ -370,6 +370,55 @@ p { color: var(--muted); }
 
 @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 
+/* ============ scroll reveal ============ */
+.js .reveal {
+    opacity: 0; transform: translateY(26px);
+    transition: opacity 0.8s cubic-bezier(.2,.7,.2,1), transform 0.8s cubic-bezier(.2,.7,.2,1);
+    transition-delay: var(--d, 0s);
+}
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* ============ about: bento grid ============ */
+.bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
+
+.tile {
+    padding: 1.8rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    position: relative; overflow: hidden;
+}
+.tile.in:hover { transform: translateY(-6px) rotate(-0.4deg); box-shadow: var(--shadow); transition-delay: 0s; transition-duration: 0.4s; }
+.tile p { color: color-mix(in srgb, var(--ink) 78%, transparent); }
+.tile p + p { margin-top: 0.8rem; }
+
+.c-pink { background: var(--c-pink); }
+.c-lav { background: var(--c-lav); }
+.c-mint { background: var(--c-mint); }
+.c-butter { background: var(--c-butter); }
+.c-white { background: var(--c-white); }
+
+.t-bio { grid-column: span 4; grid-row: span 2; }
+.t-bio h3 { font-size: 1.7rem; }
+.t-time, .t-edu { grid-column: span 2; }
+.t-fact, .t-learn { grid-column: span 3; }
+
+.mini { display: inline-block; font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; margin-bottom: 0.6rem; }
+.clock { font-family: var(--display); font-size: 3rem; font-weight: 700; line-height: 1; margin-bottom: 0.3rem; font-variant-numeric: tabular-nums; }
+
+.grades { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.8rem; }
+.grades span { background: rgba(255,255,255,0.55); padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; }
+[data-theme="dark"] .grades span { background: rgba(255,255,255,0.1); }
+
+.fact { font-family: var(--display); font-size: 1.15rem; margin-bottom: 1rem; min-height: 3.4em; transition: opacity 0.25s; }
+.btn.tiny { padding: 6px 14px; font-size: 0.85rem; background: rgba(255,255,255,0.7); color: #2b1b2e; }
+[data-theme="dark"] .btn.tiny { background: rgba(255,255,255,0.12); color: #fbeff5; }
+
+.badge { display: inline-block; margin-top: 0.8rem; font-family: var(--mono); font-size: 0.75rem; padding: 4px 12px; border-radius: 999px; background: var(--c-mint); color: var(--ink); }
+
+@media (max-width: 900px) {
+    .t-bio, .t-time, .t-edu, .t-fact, .t-learn { grid-column: span 6; grid-row: auto; }
+}
+
 /* night mode: dark text on the lighter pink keeps contrast readable */
 [data-theme="dark"] .status-tag,
 [data-theme="dark"] .btn.primary { color: #2b1b2e; }
