@@ -457,11 +457,77 @@ p { color: var(--muted); }
 .tile p { color: color-mix(in srgb, var(--ink) 78%, transparent); }
 .tile p + p { margin-top: 0.8rem; }
 
-.c-pink { background: var(--c-pink); }
-.c-lav { background: var(--c-lav); }
-.c-mint { background: var(--c-mint); }
-.c-butter { background: var(--c-butter); }
-.c-white { background: var(--c-white); }
+/* tiles use soft gradients instead of flat colour, plus a tiny pattern each */
+:root {
+    --tp-a: #ffe8f1; --tp-b: #ffc6dc;   /* pink */
+    --tl-a: #f0e9ff; --tl-b: #d6c8fb;   /* lilac */
+    --tm-a: #e3f8ed; --tm-b: #bfeed6;   /* mint */
+    --tb-a: #fff6cc; --tb-b: #ffe48f;   /* butter */
+    --tw-a: #ffffff; --tw-b: #fff2f7;   /* white */
+    --ink-10: color-mix(in srgb, var(--ink) 10%, transparent);
+    --ink-20: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+[data-theme="dark"] {
+    --tp-a: #432539; --tp-b: #2e1828;
+    --tl-a: #382c55; --tl-b: #261d3d;
+    --tm-a: #234540; --tm-b: #17302b;
+    --tb-a: #433a22; --tb-b: #2e2817;
+    --tw-a: #2d2036; --tw-b: #211628;
+}
+.c-pink   { background: linear-gradient(145deg, var(--tp-a), var(--tp-b)); }
+.c-lav    { background: linear-gradient(145deg, var(--tl-a), var(--tl-b)); }
+.c-mint   { background: linear-gradient(145deg, var(--tm-a), var(--tm-b)); }
+.c-butter { background: linear-gradient(145deg, var(--tb-a), var(--tb-b)); }
+.c-white  { background: linear-gradient(145deg, var(--tw-a), var(--tw-b)); }
+
+/* shine along the top edge, and a pattern layer under the content */
+.tile { box-shadow: inset 0 1px 0 rgba(255,255,255,0.55); }
+[data-theme="dark"] .tile { box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
+.tile > * { position: relative; z-index: 1; }
+.tile::before { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }
+
+/* bio: blueprint grid fading from the top-right corner */
+.t-bio::before {
+    background-image: linear-gradient(var(--ink-10) 1px, transparent 1px), linear-gradient(90deg, var(--ink-10) 1px, transparent 1px);
+    background-size: 30px 30px;
+    -webkit-mask-image: radial-gradient(ellipse at 100% 0%, #000, transparent 65%);
+    mask-image: radial-gradient(ellipse at 100% 0%, #000, transparent 65%);
+}
+/* clock: radar rings */
+.t-time::before {
+    background: repeating-radial-gradient(circle at 100% 0%, transparent 0 20px, var(--ink-10) 20px 21px);
+    -webkit-mask-image: radial-gradient(circle at 100% 0%, #000, transparent 75%);
+    mask-image: radial-gradient(circle at 100% 0%, #000, transparent 75%);
+}
+/* education: dot grid */
+.t-edu::before {
+    background-image: radial-gradient(var(--ink-20) 1.3px, transparent 1.6px);
+    background-size: 18px 18px;
+    -webkit-mask-image: radial-gradient(circle at 100% 100%, #000, transparent 70%);
+    mask-image: radial-gradient(circle at 100% 100%, #000, transparent 70%);
+}
+/* fact: a sticky note with ruled lines and a strip of washi tape */
+.t-fact { overflow: visible; }
+.t-fact::before { background: repeating-linear-gradient(transparent 0 31px, var(--ink-10) 31px 32px); background-position: 0 14px; }
+.t-fact::after {
+    content: ""; position: absolute; z-index: 2; top: -12px; left: 50%; width: 96px; height: 26px; margin-left: -48px; rotate: -3deg;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.4) 0 6px, transparent 6px 12px), rgba(255,150,190,0.65);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+/* currently learning: a little terminal window (always dark, for contrast) */
+.t-learn.terminal { background: #2b1b2e; border-color: rgba(255,255,255,0.1); font-family: var(--mono); color: #ffe3ee; }
+[data-theme="dark"] .t-learn.terminal { background: #100a15; }
+.t-learn.terminal::before { background: radial-gradient(400px 200px at 100% 0%, rgba(255,79,139,0.22), transparent 70%); }
+.term-bar { display: flex; align-items: center; gap: 7px; margin-bottom: 1.1rem; }
+.term-bar i { width: 11px; height: 11px; border-radius: 50%; background: #ff6b9a; }
+.term-bar i:nth-child(2) { background: #ffd166; }
+.term-bar i:nth-child(3) { background: #7be0ad; }
+.term-bar span { margin-left: 8px; font-size: 0.75rem; opacity: 0.55; }
+.t-learn .term-line, .t-learn .term-out { color: #ffe3ee; font-size: 0.9rem; line-height: 1.7; }
+.t-learn .term-out { color: #c9b3d6; margin: 0.3rem 0; }
+.term-line b { color: #ff7aa6; margin-right: 6px; }
+.term-line .ok { color: #7be0ad; margin-right: 8px; font-size: 0.7rem; }
 
 .t-bio { grid-column: span 4; grid-row: span 2; }
 .t-bio { display: flex; flex-direction: column; }

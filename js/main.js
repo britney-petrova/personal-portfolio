@@ -166,13 +166,18 @@ setInterval(tickClock, 20000);
 
 /* ---------- about: random fact shuffle ---------- */
 const FACTS = [
-    'I solely owned the account management package of a 7-person, 3-team Java project.',
     'My Clarivate prototype ranked 6 rare-earth magnet substitutes for EV motors and defence.',
     'I love exploring London, especially its cafes, when I\'m not at the gym or on the badminton court.',
     'I\'m working through Harvard\'s CS50AI right now.',
     'I completed the Duke of Edinburgh\'s Bronze Award in 2022.',
     'I did my IB at the British School of Sofia in Bulgaria.',
-    'One of my pipelines wakes up every 6 hours to read 15 RSS feeds.'
+    'One of my pipelines wakes up every 6 hours to read 15 RSS feeds.',
+    'I\'d recommend Dexter, and the Ted Bundy documentary on Netflix.',
+    'I have a Pomeranian.',
+    'I\'m an ambivert.',
+    'My favourite music genres are pop and R&B.',
+    'Summer over winter, every time. I love tanning.',
+    'I\'m a chronic overthinker and a perfectionist.'
 ];
 let lastFact = -1;
 $('#shuffle').addEventListener('click', () => {
