@@ -283,6 +283,45 @@ p { color: var(--muted); }
     .s2 { right: -10%; } .s4 { right: -6%; }
 }
 
+/* ============ hero motion ============ */
+.hero-grid { position: relative; z-index: 1; }
+#petals { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* soft drifting colour blobs behind the hero */
+.blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.55; pointer-events: none; animation: float 14s ease-in-out infinite; }
+.b1 { width: 420px; height: 420px; background: #ffb3cf; top: -80px; left: -100px; }
+.b2 { width: 360px; height: 360px; background: #cdb8ff; right: -80px; top: 20%; animation-delay: -5s; }
+.b3 { width: 300px; height: 300px; background: #bff0d8; bottom: -80px; left: 35%; animation-delay: -9s; }
+[data-theme="dark"] .blob { opacity: 0.22; }
+@keyframes float { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(30px, -40px) scale(1.08); } }
+
+/* name letters pop in one by one, then wiggle on hover */
+.ch {
+    display: inline-block;
+    transition: transform 0.35s cubic-bezier(.3,1.6,.5,1), color 0.2s;
+    animation: pop 0.8s cubic-bezier(.2,.9,.3,1.3) backwards;
+    animation-delay: calc(var(--i) * 55ms + 0.1s);
+}
+.ch:hover { transform: translateY(-14px) rotate(-6deg); color: var(--pink); }
+.accent .ch:hover { color: var(--ink); }
+@keyframes pop { from { opacity: 0; transform: translateY(40px) rotate(8deg); } }
+
+/* blinking caret for the typewriter */
+.caret { display: inline-block; width: 3px; height: 1.1em; margin-left: 3px; background: var(--pink); vertical-align: -0.15em; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* stickers bob gently; the photo ring slowly pulses */
+.sticker { animation: bob 5s ease-in-out infinite; }
+.s2 { animation-delay: -1.5s; }
+.s3 { animation-delay: -3s; }
+.s4 { animation-delay: -2s; }
+@keyframes bob { 50% { translate: 0 -10px; } }
+
+.photo-frame { transition: transform 0.4s; }
+.photo-frame:hover { transform: scale(1.03) rotate(-1.5deg); }
+.photo-ring { animation: breathe 5s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.025); opacity: 0.8; } }
+
 /* night mode: dark text on the lighter pink keeps contrast readable */
 [data-theme="dark"] .status-tag,
 [data-theme="dark"] .btn.primary { color: #2b1b2e; }
