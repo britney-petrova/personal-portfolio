@@ -239,6 +239,79 @@ const JOURNEY = [
             <path d="M-15,-10 L17,0 L-15,10 L-8,0 Z" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="round"/>
         </g></g></g>`;
     box.appendChild(svgTop);
+
+    // 3) scrapbook decorations: stamps and hand-drawn doodles beside the cards
+    const INK = { pink: '#ff6f9f', lilac: '#8f6cf0', gold: '#f0a800', mint: '#25b98a' };
+    const DOODLES = {
+        heart:  ['M50 86 C8 56 14 18 38 21 C46 22 50 30 50 35 C50 30 54 22 62 21 C86 18 92 56 50 86 Z'],
+        star:   ['M50 9 L61 38 L92 40 L68 60 L77 91 L50 74 L23 91 L32 60 L8 40 L39 38 Z'],
+        squiggle: ['M4 55 Q14 30 24 55 T44 55 T64 55 T84 55 T98 55'],
+        code:   ['M34 24 L12 50 L34 76', 'M60 18 L42 82', 'M66 24 L88 50 L66 76'],
+        sparkle: ['M50 8 C52 38 62 48 92 50 C62 52 52 62 50 92 C48 62 38 52 8 50 C38 48 48 38 50 8 Z'],
+        loop:   ['M6 84 C28 84 40 28 62 40 C86 54 54 86 44 58 C36 36 66 12 94 16']
+    };
+    const DECO = [   // f = how far from the path (0 to 1), dy = distance below the top of the card
+        [{ t: 'stamp', k: 'sofia',  f: 0.28, dy: 8,   s: 132, r: -9,  c: 'lilac' }, { t: 'doodle', k: 'heart',  f: 0.78, dy: 175, s: 64, r: 12,  c: 'pink' }],
+        [{ t: 'stamp', k: 'london', f: 0.3,  dy: 14,  s: 132, r: 8,   c: 'pink'  }, { t: 'doodle', k: 'star',   f: 0.8,  dy: 190, s: 60, r: -10, c: 'gold' }],
+        [{ t: 'doodle', k: 'code',  f: 0.3,  dy: 24,  s: 100, r: -6,  c: 'mint'  }, { t: 'doodle', k: 'squiggle', f: 0.7, dy: 200, s: 100, r: 6, c: 'lilac' }],
+        [{ t: 'doodle', k: 'loop',  f: 0.32, dy: 20,  s: 140, r: 4,   c: 'pink', dashed: true }, { t: 'doodle', k: 'sparkle', f: 0.78, dy: 180, s: 56, r: 10, c: 'gold' }],
+        [{ t: 'stamp', k: 'board',  f: 0.3,  dy: 6,   s: 160, r: -6,  c: 'mint'  }, { t: 'doodle', k: 'star',   f: 0.8,  dy: 120, s: 52, r: 14,  c: 'pink' }]
+    ];
+    const STAMP_TEXT = { sofia: ['SOFIA · BULGARIA ·', '2022'], london: ['LONDON · UNITED KINGDOM ·', '2024'] };
+    function decoHTML(d, uid) {
+        const col = INK[d.c];
+        if (d.t === 'stamp' && d.k === 'board') {
+            return `<svg viewBox="0 0 160 76" style="color:${col}"><g filter="url(#inkRough)" fill="none" stroke="currentColor"><rect x="4" y="4" width="152" height="68" rx="10" stroke-width="3"/><rect x="11" y="11" width="138" height="54" rx="6" stroke-width="1.4"/><text x="80" y="38" text-anchor="middle" font-family="DM Mono, monospace" font-weight="500" font-size="14" letter-spacing="1.5" fill="currentColor" stroke="none">NOW BOARDING</text><text x="80" y="56" text-anchor="middle" font-family="DM Mono, monospace" font-size="10" letter-spacing="3" fill="currentColor" stroke="none">✈  CS50AI  ✈</text></g></svg>`;
+        }
+        if (d.t === 'stamp') {
+            const [ring, year] = STAMP_TEXT[d.k];
+            return `<svg viewBox="0 0 120 120" style="color:${col}"><defs><path id="ring${uid}" d="M60,60 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><g filter="url(#inkRough)" fill="none" stroke="currentColor"><circle cx="60" cy="60" r="56" stroke-width="3"/><circle cx="60" cy="60" r="49" stroke-width="1.2"/><circle cx="60" cy="60" r="27" stroke-width="1.2"/><text font-family="DM Mono, monospace" font-size="9.5" letter-spacing="1.6" fill="currentColor" stroke="none"><textPath href="#ring${uid}" startOffset="0">${ring.repeat(1)}</textPath></text><text x="60" y="67" text-anchor="middle" font-family="Fraunces, serif" font-weight="700" font-size="19" fill="currentColor" stroke="none">${year}</text></g></svg>`;
+        }
+        const paths = DOODLES[d.k].map(p => d.dashed
+            ? `<path d="${p}" stroke-dasharray="3 7"/>`
+            : `<path d="${p}" pathLength="1"/>`).join('');
+        return `<svg viewBox="0 0 100 100" style="color:${col}"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${paths}</g></svg>`;
+    }
+
+    // one hidden filter gives the stamps a slightly rough, inky edge
+    const defs = document.createElementNS(NS, 'svg');
+    defs.setAttribute('width', '0'); defs.setAttribute('height', '0'); defs.setAttribute('aria-hidden', 'true');
+    defs.style.position = 'absolute';
+    defs.innerHTML = '<filter id="inkRough"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter>';
+    box.appendChild(defs);
+
+    const deco = document.createElement('div');
+    deco.className = 'tl-deco';
+    deco.setAttribute('aria-hidden', 'true');
+    box.prepend(deco);
+    const decoEls = [];
+    DECO.forEach((list, i) => list.forEach((d, k) => {
+        const el = document.createElement('div');
+        el.className = 'deco ' + d.t;
+        el.style.setProperty('--r', d.r + 'deg');
+        el.style.width = d.s + 'px';
+        el.style.transitionDelay = (k * 0.25) + 's';
+        el.innerHTML = decoHTML(d, i + '' + k);
+        el._d = d; el._i = i;
+        deco.appendChild(el);
+        decoEls.push(el);
+    }));
+    const drawObserver = new IntersectionObserver(entries => entries.forEach(en => {
+        if (en.isIntersecting) { en.target.classList.add('drawn'); drawObserver.unobserve(en.target); }
+    }), { threshold: 0.4 });
+    decoEls.forEach(el => drawObserver.observe(el));
+
+    function placeDeco(b) {
+        const items = $$('.tl-item', box);
+        decoEls.forEach(el => {
+            const d = el._d, card = $('.tl-card', items[el._i]).getBoundingClientRect();
+            const cardLeft = el._i % 2 === 0;
+            const cx = b.width / 2, from = cardLeft ? cx + 150 : -40, to = cardLeft ? b.width + 40 : cx - 150;
+            const x = (cardLeft ? from + d.f * (to - from) : to - d.f * (to - from)) - d.s / 2;
+            el.style.left = x.toFixed(0) + 'px';
+            el.style.top = (card.top - b.top + d.dy).toFixed(0) + 'px';
+        });
+    }
     const base = $('#tlBase'), trail = $('#tlTrail'), plane = $('#tlPlane'), clipRect = $('#tlClipRect');
 
     let pts = [], samples = [];
@@ -247,6 +320,7 @@ const JOURNEY = [
     function layout() {
         const b = box.getBoundingClientRect();
         pts = nodes.map(n => { const r = n.getBoundingClientRect(); return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 }; });
+        placeDeco(b);
         const mobile = innerWidth <= 760, swing = mobile ? 14 : 110;
         let d = `M${pts[0].x} ${pts[0].y}`;
         for (let i = 0; i < pts.length - 1; i++) {
@@ -271,7 +345,8 @@ const JOURNEY = [
         const r = box.getBoundingClientRect();
         const last = pts[pts.length - 1];
         let ty = innerHeight * 0.6 - r.top;                    // the plane sits at this height of the timeline
-        if (r.bottom < innerHeight * 0.92) ty = last.y;        // near the end of the section: land on the last stop
+        // at the bottom of the page, or near the end of the section: land on the last stop
+        if (r.bottom < innerHeight * 0.92 || innerHeight + scrollY >= document.documentElement.scrollHeight - 4) ty = last.y;
         if (reduceMotion) ty = last.y;
         ty = Math.min(last.y, Math.max(pts[0].y, ty));
         let lo = 0, hi = samples.length - 1;
@@ -307,72 +382,20 @@ const JOURNEY = [
     });
 })();
 
-/* ---------- journey: animated sky (clouds, stars, shooting stars, moon) ---------- */
-(function buildSky() {
+/* ---------- journey: scrapbook details on the paper (washi tape + little sparkles) ---------- */
+(function buildPaper() {
     const fx = $('#skyFx'), section = $('#journey');
     if (!fx) return;
     const rnd = (a, b) => a + Math.random() * (b - a);
-    const h = section.offsetHeight || 1800;
-
-    // three layers of clouds: far (small, slow), middle, near (big, faster). They also shift as you scroll.
-    const LAYERS = [
-        { name: 'back',  shift: -40,  count: 5, w: [110, 160], op: [0.45, 0.6],  dur: [110, 140] },
-        { name: 'mid',   shift: -100, count: 5, w: [170, 230], op: [0.6, 0.75],  dur: [75, 100] },
-        { name: 'front', shift: -170, count: 4, w: [260, 340], op: [0.8, 0.95],  dur: [50, 70] }
-    ];
-    const layerEls = LAYERS.map(L => {
-        const layer = document.createElement('div');
-        layer.className = 'fx-layer';
-        for (let i = 0; i < L.count; i++) {
-            const c = document.createElement('i');
-            const dur = rnd(...L.dur);
-            c.className = 'fx-cloud';
-            c.style.cssText = `--w:${rnd(...L.w).toFixed(0)}px;--o:${rnd(...L.op).toFixed(2)};top:${(4 + (i + Math.random() * 0.7) * (88 / L.count)).toFixed(1)}%;animation-duration:${dur.toFixed(0)}s;animation-delay:${(-Math.random() * dur).toFixed(1)}s`;
-            if (reduceMotion) { c.style.left = rnd(0, 85).toFixed(0) + '%'; c.style.animation = 'none'; }
-            layer.appendChild(c);
-        }
-        fx.appendChild(layer);
-        return layer;
-    });
-
-    // stars: little glowing dots and 4-point sparkles, each twinkling on its own beat
-    const stars = document.createElement('div');
-    stars.className = 'fx-stars';
-    const COLORS = ['#ffffff', '#ffffff', '#ffc83d', '#ff7aa8', '#a98bff'];
-    for (let i = 0; i < Math.round(h / 26); i++) {
+    ['w1', 'w2'].forEach(c => { const t = document.createElement('i'); t.className = 'washi ' + c; fx.appendChild(t); });
+    const COLORS = ['#ffc83d', '#ff7aa8', '#a98bff', '#4fd1a1'];
+    const n = Math.round((section.offsetHeight || 1800) / 150);
+    for (let i = 0; i < n; i++) {
         const s = document.createElement('i');
-        const sparkle = Math.random() < 0.4;
-        const size = sparkle ? rnd(9, 18) : rnd(2, 4.5);
-        const col = COLORS[Math.floor(Math.random() * COLORS.length)];
-        s.className = 'fx-star' + (sparkle ? ' sparkle' : '');
-        s.style.cssText = `left:${rnd(1, 99).toFixed(1)}%;top:${rnd(0.5, 99.5).toFixed(1)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;background:${col};color:${col};animation-duration:${rnd(2.4, 5.2).toFixed(1)}s;animation-delay:${(-Math.random() * 5).toFixed(1)}s`;
-        stars.appendChild(s);
-    }
-    fx.appendChild(stars);
-
-    // a few shooting stars
-    for (let i = 0; i < 3; i++) {
-        const sh = document.createElement('b');
-        sh.className = 'fx-shoot';
-        sh.style.cssText = `top:${rnd(3, 70).toFixed(0)}%;left:${rnd(35, 95).toFixed(0)}%;animation-delay:${(i * 4.5 + rnd(0, 3)).toFixed(1)}s;animation-duration:${rnd(11, 16).toFixed(0)}s`;
-        fx.appendChild(sh);
-    }
-
-    // a little crescent moon
-    const moon = document.createElement('i');
-    moon.className = 'fx-moon';
-    fx.appendChild(moon);
-
-    // parallax: the layers drift at different speeds as the section scrolls past
-    if (!reduceMotion) {
-        const move = () => {
-            const r = section.getBoundingClientRect();
-            const p = (innerHeight - r.top) / (innerHeight + r.height) - 0.5;   // -0.5 to 0.5
-            layerEls.forEach((el, i) => el.style.setProperty('--py', (p * LAYERS[i].shift).toFixed(1) + 'px'));
-            stars.style.setProperty('--py', (p * -25).toFixed(1) + 'px');
-        };
-        addEventListener('scroll', move, { passive: true });
-        move();
+        const size = rnd(10, 20), col = COLORS[Math.floor(Math.random() * COLORS.length)];
+        s.className = 'paper-spark';
+        s.style.cssText = `left:${rnd(2, 98).toFixed(1)}%;top:${rnd(1, 99).toFixed(1)}%;width:${size.toFixed(0)}px;height:${size.toFixed(0)}px;background:${col};animation-duration:${rnd(3, 6).toFixed(1)}s;animation-delay:${(-Math.random() * 5).toFixed(1)}s`;
+        fx.appendChild(s);
     }
 })();
 

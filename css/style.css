@@ -414,39 +414,46 @@ p { color: var(--muted); }
 .sky-band {
     position: relative; isolation: isolate; overflow: hidden;
     margin: 3rem 14px; border-radius: 56px;
-    background: linear-gradient(180deg, #d8c8ff 0%, #e8d8ff 45%, #ffd3e8 100%);
+    /* scrapbook paper: grid lines + soft colour washes */
+    background:
+        linear-gradient(rgba(143, 108, 240, 0.13) 1px, transparent 1px) 0 0 / 32px 32px,
+        linear-gradient(90deg, rgba(143, 108, 240, 0.13) 1px, transparent 1px) 0 0 / 32px 32px,
+        radial-gradient(520px 420px at 8% 6%, rgba(255, 160, 195, 0.6), transparent 70%),
+        radial-gradient(620px 520px at 98% 42%, rgba(190, 165, 255, 0.6), transparent 70%),
+        radial-gradient(540px 440px at 12% 94%, rgba(255, 225, 130, 0.5), transparent 70%),
+        #f8f0ff;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 30px 60px -40px rgba(120, 60, 160, 0.45);
 }
 .sky-band > .wrap { position: relative; z-index: 1; }
-/* soft clouds drifting behind everything */
-/* ---- animated sky behind the timeline ---- */
-.sky-fx { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.fx-layer, .fx-stars { position: absolute; inset: -12% 0; translate: 0 var(--py, 0px); }
-
-.fx-cloud {
-    position: absolute; left: -340px; width: var(--w); height: calc(var(--w) * 0.3);
-    border-radius: 999px; background: #fff; opacity: var(--o);
-    filter: drop-shadow(0 10px 14px rgba(150, 110, 210, 0.25));
-    animation: fx-drift 80s linear infinite;
-}
-.fx-cloud::before, .fx-cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
-.fx-cloud::before { width: 42%; aspect-ratio: 1; left: 14%; bottom: 35%; }
-.fx-cloud::after  { width: 56%; aspect-ratio: 1; left: 36%; bottom: 20%; }
-@keyframes fx-drift { to { translate: calc(100vw + 380px) 0; } }
-
-.fx-star { position: absolute; border-radius: 50%; opacity: 0.9; box-shadow: 0 0 8px 1px currentColor; animation: fx-twinkle 3.6s ease-in-out infinite; }
-.fx-star.sparkle { border-radius: 0; box-shadow: none; filter: drop-shadow(0 0 4px currentColor); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
-@keyframes fx-twinkle { 50% { opacity: 0.15; transform: scale(0.55) rotate(25deg); } }
-
-.fx-shoot { position: absolute; width: 120px; height: 3px; border-radius: 3px; rotate: 28deg; opacity: 0; background: linear-gradient(90deg, #fff, rgba(255, 122, 168, 0.8), transparent); filter: drop-shadow(0 0 6px #ff7aa8); animation: fx-shoot 12s ease-in infinite; }
-@keyframes fx-shoot {
-    0%, 86% { opacity: 0; translate: 0 0; }
-    88% { opacity: 1; }
-    100% { opacity: 0; translate: -260px 140px; }
+/* airmail border */
+.sky-band::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; padding: 9px; border-radius: inherit;
+    background: repeating-linear-gradient(135deg, #ff7aa8 0 16px, #fff 16px 32px, #a98bff 32px 48px, #fff 48px 64px);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
-.fx-moon { position: absolute; top: 5%; right: 9%; width: 64px; height: 64px; border-radius: 50%; box-shadow: inset -18px -5px 0 0 #fff3c4, 0 0 36px 6px rgba(255, 243, 196, 0.6); animation: fx-moon 8s ease-in-out infinite; }
-@keyframes fx-moon { 50% { transform: translateY(-12px) rotate(-10deg); } }
+/* washi tape and sparkles stuck on the paper */
+.sky-fx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.washi { position: absolute; width: 130px; height: 34px; opacity: 0.85; box-shadow: 0 4px 8px -4px rgba(0,0,0,0.25);
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,0.55) 0 7px, transparent 7px 14px), #ffb3cf; }
+.washi.w1 { top: 26px; left: 5%; rotate: -8deg; }
+.washi.w2 { bottom: 30px; right: 6%; rotate: 6deg; background-color: #cdb6ff; }
+.paper-spark { position: absolute; opacity: 0.7; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: spark-twinkle 4s ease-in-out infinite; }
+@keyframes spark-twinkle { 50% { opacity: 0.15; transform: scale(0.5) rotate(30deg); } }
+
+/* stamps + doodles */
+.tl-deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.deco { position: absolute; opacity: 0; rotate: var(--r, 0deg); transition: opacity 0.6s ease, scale 0.6s cubic-bezier(.3,1.7,.5,1); }
+.deco svg { display: block; width: 100%; height: auto; overflow: visible; }
+.deco.stamp { scale: 1.7; mix-blend-mode: multiply; }
+.deco.stamp.drawn { opacity: 0.62; scale: 1; }
+.deco.doodle.drawn { opacity: 0.85; }
+.deco.doodle path[pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s ease-in-out; }
+.deco.doodle.drawn path[pathLength] { stroke-dashoffset: 0; }
+.deco.doodle.drawn svg { animation: doodle-float 6s ease-in-out infinite; }
+@keyframes doodle-float { 50% { transform: translateY(-6px) rotate(3deg); } }
+@media (max-width: 760px) { .tl-deco { display: none; } .washi { width: 90px; height: 26px; } }
 
 .timeline { position: relative; display: grid; gap: 2.4rem; padding: 0.5rem 0 1rem; }
 .tl-svg { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; pointer-events: none; }
