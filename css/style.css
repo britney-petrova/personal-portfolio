@@ -669,16 +669,16 @@ mark {
 .t-time.ready .sky .layer { transition: opacity 3s ease; }
 
 /* the sun and the moon ride along an arc set by the script */
-.sun, .moon { position: absolute; left: var(--bx, 50%); top: var(--by, 30%); translate: -50% -50%; opacity: 0; }
-.t-time.ready .sun, .t-time.ready .moon { transition: left 1s linear, top 1s linear, opacity 1.5s ease; }
-.t-time.is-day .sun { opacity: 1; }
-.t-time:not(.is-day) .moon { opacity: 1; }
+.sky .sun, .sky .moon { position: absolute; left: var(--bx, 50%); top: var(--by, 30%); translate: -50% -50%; opacity: 0; }
+.t-time.ready .sky .sun, .t-time.ready .sky .moon { transition: left 1s linear, top 1s linear, opacity 1.5s ease; }
+.t-time.is-day .sky .sun { opacity: 1; }
+.t-time:not(.is-day) .sky .moon { opacity: 1; }
 
-.sun { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffbe0, #ffd45e 70%); box-shadow: 0 0 26px 10px rgba(255, 205, 90, 0.55); animation: sun-pulse 4s ease-in-out infinite; }
-.sun::before { content: ""; position: absolute; inset: -22px; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 205, 90, 0.5) 0 6deg, transparent 6deg 20deg); -webkit-mask-image: radial-gradient(circle, transparent 36%, #000 38%, transparent 72%); mask-image: radial-gradient(circle, transparent 36%, #000 38%, transparent 72%); animation: ring-spin 24s linear infinite; }
+.sky .sun { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffbe0, #ffd45e 70%); box-shadow: 0 0 26px 10px rgba(255, 205, 90, 0.55); animation: sun-pulse 4s ease-in-out infinite; }
+.sky .sun::before { content: ""; position: absolute; inset: -22px; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 205, 90, 0.5) 0 6deg, transparent 6deg 20deg); -webkit-mask-image: radial-gradient(circle, transparent 36%, #000 38%, transparent 72%); mask-image: radial-gradient(circle, transparent 36%, #000 38%, transparent 72%); animation: ring-spin 24s linear infinite; }
 @keyframes sun-pulse { 50% { transform: scale(1.08); } }
 
-.moon { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset -10px -3px 0 0 #fff3c4, 0 0 22px 2px rgba(255, 243, 196, 0.35); animation: moon-rock 6s ease-in-out infinite; }
+.sky .moon { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset -10px -3px 0 0 #fff3c4, 0 0 22px 2px rgba(255, 243, 196, 0.35); animation: moon-rock 6s ease-in-out infinite; }
 @keyframes moon-rock { 50% { transform: rotate(-12deg) scale(1.05); } }
 
 /* stars twinkle at night, with an occasional shooting star */
@@ -703,6 +703,24 @@ mark {
 .t-time:not([data-sky="night"]) .analog .face { fill: rgba(255,255,255,0.6); stroke: rgba(43,27,46,0.2); }
 /* night: the clock face goes dark and glassy so the hands stay readable */
 .t-time[data-sky="night"] .analog .face { fill: rgba(255,255,255,0.08); stroke: rgba(255,255,255,0.35); }
+
+
+/* glossy nav */
+.nav {
+    background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(255,236,246,0.65));
+    border-color: rgba(255,255,255,0.85);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -10px 18px rgba(255,255,255,0.25), 0 14px 30px -14px rgba(120, 40, 80, 0.35);
+}
+.nav::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(120deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.1) 28%, transparent 45%); }
+.nav > * { position: relative; }
+.theme-toggle { background: linear-gradient(145deg, #fff, var(--c-pink)); box-shadow: inset 0 1px 0 #fff, 0 6px 14px -6px rgba(120,40,80,0.4); }
+[data-theme="dark"] .nav {
+    background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+    border-color: rgba(255,255,255,0.14);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 30px -14px rgba(0,0,0,0.7);
+}
+[data-theme="dark"] .nav::before { background: linear-gradient(120deg, rgba(255,255,255,0.1) 0%, transparent 40%); }
+[data-theme="dark"] .theme-toggle { background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(255,255,255,0.05)); }
 
 /* night mode: dark text on the lighter pink keeps contrast readable */
 [data-theme="dark"] .status-tag,
