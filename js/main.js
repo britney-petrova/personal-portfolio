@@ -166,10 +166,9 @@ setInterval(tickClock, 20000);
 
 /* ---------- about: random fact shuffle ---------- */
 const FACTS = [
-    'I started this site while working through The Odin Project.',
     'I solely owned the account management package of a 7-person, 3-team Java project.',
     'My Clarivate prototype ranked 6 rare-earth magnet substitutes for EV motors and defence.',
-    'I unwind with badminton, the gym, long walks and crime documentaries.',
+    'I love exploring London, especially its cafes, when I\'m not at the gym or on the badminton court.',
     'I\'m working through Harvard\'s CS50AI right now.',
     'I completed the Duke of Edinburgh\'s Bronze Award in 2022.',
     'I did my IB at the British School of Sofia in Bulgaria.',
