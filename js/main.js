@@ -150,6 +150,54 @@ const revealObserver = new IntersectionObserver(entries => {
 $$('.reveal').forEach(el => revealObserver.observe(el));
 
 /* ---------- about: live London clock + greeting ---------- */
+/* ---------- sky: sun and moon follow real London daylight ---------- */
+function sunTimesUTC(date) {
+    // solar calculation for London (51.51 N, 0.13 W) using Spencer's series; results are UTC hours
+    const rad = Math.PI / 180, lat = 51.5074 * rad, lon = -0.1278;
+    const N = Math.floor((date - Date.UTC(date.getUTCFullYear(), 0, 0)) / 86400000);          // day of year
+    const g = 2 * Math.PI * (N - 1) / 365;
+    const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g)
+               - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g)
+               - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);                       // sun's declination (radians)
+    const eot = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g)
+              - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));                      // equation of time (minutes)
+    const cosH = (Math.sin(-0.833 * rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
+    const half = Math.acos(Math.min(1, Math.max(-1, cosH))) / rad / 15;                        // half the daylight, in hours
+    const noon = 12 - lon / 15 - eot / 60;
+    return { rise: noon - half, set: noon + half };
+}
+
+function updateSky(now) {
+    const t = now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600;
+    const { rise, set } = sunTimesUTC(now);
+    const isDay = t >= rise && t <= set;
+    let p; // how far across the sky the sun (or moon) has travelled, 0 to 1
+    if (isDay) p = (t - rise) / (set - rise);
+    else p = ((t >= set ? t - set : t + 24 - set)) / (24 - (set - rise));
+    const tile = $('.t-time');
+    tile.style.setProperty('--bx', (10 + p * 80).toFixed(2) + '%');
+    tile.style.setProperty('--by', (84 - 66 * Math.sin(Math.PI * p)).toFixed(2) + '%');
+    tile.dataset.sky = Math.abs(t - rise) < 0.75 ? 'dawn' : Math.abs(t - set) < 0.75 ? 'dusk' : isDay ? 'day' : 'night';
+    tile.classList.toggle('is-day', isDay);
+    return { rise, set };
+}
+
+const fmtHM = h => {
+    const m = Math.round((((h % 24) + 24) % 24) * 60);
+    return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+};
+
+// scatter some stars for the night sky
+(function makeStars() {
+    const box = $('.stars');
+    for (let i = 0; i < 22; i++) {
+        const star = document.createElement('i');
+        const size = 1.5 + Math.random() * 2;
+        star.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 72).toFixed(1)}%;width:${size}px;height:${size}px;animation-delay:${(-Math.random() * 4).toFixed(2)}s`;
+        box.appendChild(star);
+    }
+})();
+
 function tickClock() {
     const now = new Date();
     const parts = new Intl.DateTimeFormat('en-GB', {
@@ -169,6 +217,13 @@ function tickClock() {
         hour < 18 ? 'Good afternoon! 🌸' :
         hour < 22 ? 'Good evening! ✨' : 'Winding down 🌙';
 
+    // sky + sunrise / sunset times (converted from UTC to London time)
+    const sky = updateSky(now);
+    let offset = hour + (+mm) / 60 - (now.getUTCHours() + now.getUTCMinutes() / 60);
+    if (offset > 12) offset -= 24;
+    if (offset < -12) offset += 24;
+    $('#suntimes').textContent = `☀ ${fmtHM(sky.rise + offset)} → ${fmtHM(sky.set + offset)}`;
+
     // analog clock hands. Seconds and minutes come from the raw timestamp, so the
     // angle only ever increases and the hand never spins backwards at 12.
     const secs = now.getTime() / 1000;
@@ -179,7 +234,7 @@ function tickClock() {
 tickClock();
 setInterval(tickClock, 1000);
 // switch the hand animations on only after the first position is set (no spin on load)
-requestAnimationFrame(() => requestAnimationFrame(() => $('.analog').classList.add('ready')));
+requestAnimationFrame(() => requestAnimationFrame(() => { $('.analog').classList.add('ready'); $('.t-time').classList.add('ready'); }));
 
 /* ---------- about: random fact shuffle ---------- */
 const FACTS = [
