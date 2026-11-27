@@ -1,276 +1,110 @@
-/* reset and base styles */
-* {
-    /* include padding and border in total element size */
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+/* ============ design tokens ============ */
+:root {
+    --bg: #fff7f2;
+    --surface: #ffffff;
+    --ink: #2b1b2e;
+    --muted: #6f5d73;
+    --pink: #ff4f8b;
+    --pink-deep: #e0336f;
+
+    /* soft pastel tile colours */
+    --c-pink: #ffdbe8;
+    --c-lav: #e7defe;
+    --c-mint: #d6f4e5;
+    --c-butter: #fff0b8;
+    --c-white: #ffffff;
+
+    --line: rgba(43, 27, 46, 0.12);
+    --shadow: 0 10px 30px -12px rgba(120, 40, 80, 0.25);
+    --radius: 24px;
+
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'DM Mono', ui-monospace, monospace;
 }
+
+/* night theme: same names, different values */
+[data-theme="dark"] {
+    --bg: #170f1d;
+    --surface: #251a2d;
+    --ink: #fbeff5;
+    --muted: #c4adca;
+    --pink: #ff7aa6;
+    --pink-deep: #ff9bbd;
+
+    --c-pink: #3b1f33;
+    --c-lav: #2c2445;
+    --c-mint: #1d3530;
+    --c-butter: #3a3320;
+    --c-white: #251a2d;
+
+    --line: rgba(251, 239, 245, 0.14);
+    --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* ============ reset + base ============ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
 
 body {
-    margin: 0;
+    font-family: var(--body);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
     overflow-x: hidden;
-    font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
-    background-color: #fdfbff;
-    color: #2c2c2c;
-    line-height: 1.6;
+    transition: background 0.4s, color 0.4s;
 }
 
-/* background overlay */
-body::before {
-    /* fixed semi-transparent overlay for visual styling */
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: -1;
-    opacity: 0.3;
-}
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
 
-/* hero section */
-.hero {
-    background-color: #ffe3ed;
-    text-align: center;
-    padding: 2rem 1rem 1rem;
-    margin: 0;
-    margin-bottom: 2rem;
-  }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; border-radius: 8px; }
+::selection { background: var(--pink); color: #fff; }
 
-.hero header {
-    max-width: 800px;
-    margin: 0 auto;
-}
+/* ============ layout helpers ============ */
+.wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
+.section { padding-block: clamp(4rem, 9vw, 7rem); }
 
-/* responsive container */
-.container {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 2rem 1rem;
-    overflow-x: hidden;
+.skip {
+    position: absolute; left: -999px; top: 8px; z-index: 200;
+    background: var(--ink); color: var(--bg);
+    padding: 8px 14px; border-radius: 10px;
 }
+.skip:focus { left: 8px; }
 
-/* header layout */
-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 1rem;
-}
-
-.profile-pic {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    object-fit: cover;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-}
-
-/* typography */
-h1 {
-    font-size: 2rem;
-    color: #e91e63;
-    margin-bottom: 0.5rem;
-}
-  
-h2 {
-    font-size: 1.5rem;
-    color: #333;
-    margin-bottom: 1rem;
-}
-  
-p {
-    font-size: 1.1rem;
-    color: #555;
+/* ============ typography ============ */
+.label {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--pink);
     margin-bottom: 0.75rem;
 }
 
-/* main content layout */
-main {
-    display: flex;
-    flex-direction: column;
-    gap: 3rem; /* vertical spacing b/w sections */
+h1, h2 {
+    font-family: var(--display);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
 }
+h1 { font-size: clamp(3rem, 9vw, 6rem); margin-bottom: 1rem; }
+h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: 2.5rem; }
+h3 { font-family: var(--display); font-weight: 700; font-size: 1.3rem; line-height: 1.25; margin-bottom: 0.5rem; }
 
-/* projects section */
-.project-card {
-    flex: 1 1 300px; /* shorthand: grow, shrink, basis */
-    background-color: #fff;
-    padding: 1.5rem;
-    border-radius: 12px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-    transition: transform 0.2s ease; /* smooth animation on hover */
-    display: flex;
-    flex-direction: column;
-}
+/* italic pink emphasis used in headings */
+h1 em, h2 em { font-style: italic; color: var(--pink); font-weight: 500; }
 
-/* project container layout */
-.project-container {
-    display: flex;
-    flex-direction: column; /* stack cards vertically */
-    gap: 2rem; /* spacing between cards */
-}
-  
-.project-card:hover {
-    /* subtle lift effect on hover */
-    transform: translateY(-4px);
-}
-  
-.project-card > * + * {
-    /* uniform spacing b/w children */
-    margin-top: 0.75rem;
-}
+p { color: var(--muted); }
+.small { font-size: 0.92rem; }
 
-/* github link styling */
-.project-card a {
-    color: #e91e63;
-    text-decoration: none;
-    font-weight: bold;
-    align-self: flex-start;
-    margin-top: auto; /* pushes link to the bottom */
-}
-
-  
-.project-card a:hover {
-    text-decoration: underline;
-}  
-  
-/* skills section */
-.skills-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    list-style: none; /* remove default bullet points */
-    padding-left: 1rem;
-}
-
-.tech-icons {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-top: 10px;
-    margin-bottom: 8px;
-}
-  
-.tech-icons i {
-    font-size: 30px;
-    transition: transform 0.3s ease-in-out;
-    display: inline-block; /* scaling */
-}
-  
-/* scale effect on icon hover via tooltip */
-.tooltip:hover i {
-    transform: scale(1.2);
-}
-
-/* tooltip wrapper */
-.tooltip {
-    position: relative;
-    display: inline-block;
-    margin: 8px 8px;
-}
-
-/* tooltip text styling */
-.tooltip .tooltiptext {
-    visibility: hidden;
-    background-color: #e91e63;
-    color: #fff;
-    text-align: center;
-    border-radius: 5px;
-    padding: 3px 6px;
-    position: absolute;
-    z-index: 1;
-    bottom: 125%; /* above the icon */
-    left: 50%;
-    transform: translateX(-50%);
-    opacity: 0;
-    transition: opacity 0.3s;
-    font-size: 0.65rem;
-    white-space: nowrap;
-}
-  
-/* show tooltip on hover */
-.tooltip:hover .tooltiptext {
-    visibility: visible;
-    opacity: 1;
-}
-
-/* utility classes */
-.midnight-blue {
-    /* deep blue text utility */
-    color: #191970;
-}
-
-.smaller-text {
-    /* slightly reduced text size */
-    font-size: 1rem;
-}
-  
-/* contact section */
-.contact-links {
-    list-style: none;
-    padding: 0;
-    margin-top: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-  
-.contact-links li {
-    font-size: 1rem;
-    display: flex;
-    align-items: center;
-}
-  
-.contact-links i {
-    margin-right: 0.5rem;
-}
-  
-.contact-links a {
-    text-decoration: none;
-    color: #e91e63;
-}  
-
-/* footer */
-footer {
-    overflow-x: hidden;
-    width: 100%;
-    background-color: #ffe3ed;
-    text-align: center;
-    padding: 1rem 0;
-    margin: 0; /* remove default margin */
-}
-
-/* media queries */
-@media (max-width: 768px) {
-    /* apply CSS styles depending on media type */
-    body {
-      padding: 1rem;
+/* ============ accessibility ============ */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
     }
-  
-    h1 {
-      font-size: 1.5rem;
-    }
-  
-    h2 {
-      font-size: 1.3rem;
-    }
-  
-    .profile-pic {
-      width: 100px;
-      height: 100px;
-    }
-  
-    .contact-links {
-      flex-direction: column;
-    }
-  
-    .skills-list {
-      padding-left: 0;
-    }
-  
-    .project-container {
-      flex-direction: column;
-    }
-}  
+}
