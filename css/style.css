@@ -287,6 +287,13 @@ p { color: var(--muted); }
 .hero-grid { position: relative; z-index: 1; }
 #petals { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
+/* fade the bottom of the hero into the page so the blobs have no hard edge */
+.hero::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 160px;
+    background: linear-gradient(transparent, var(--bg));
+    pointer-events: none;
+}
+
 /* soft drifting colour blobs behind the hero */
 .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.55; pointer-events: none; animation: float 14s ease-in-out infinite; }
 .b1 { width: 420px; height: 420px; background: #ffb3cf; top: -80px; left: -100px; }
@@ -321,6 +328,47 @@ p { color: var(--muted); }
 .photo-frame:hover { transform: scale(1.03) rotate(-1.5deg); }
 .photo-ring { animation: breathe 5s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scale(1.025); opacity: 0.8; } }
+
+/* ============ marquee ============ */
+/* the wrapper clips the tilted band so it never causes sideways scrolling */
+.marquee-wrap { overflow: hidden; padding-block: 1.2rem; }
+.marquee {
+    overflow: hidden;
+    width: 104%; margin-inline: -2%;
+    padding: 14px 0;
+    background: var(--c-pink);
+    border-block: 1px solid var(--line);
+    rotate: -1deg;
+}
+.marquee-track {
+    display: flex; gap: 2.5rem;
+    width: max-content;
+    font-family: var(--display); font-style: italic; font-size: 1.4rem;
+    white-space: nowrap;
+    animation: scroll 40s linear infinite;
+}
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-track i { color: var(--pink); font-style: normal; }
+@keyframes scroll { to { transform: translateX(-50%); } }
+
+/* ============ stats ============ */
+.stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+    padding-block: 4rem 6rem;
+}
+.stat {
+    text-align: center;
+    padding: 1.4rem 1rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    transition: transform 0.4s cubic-bezier(.3,1.4,.5,1), box-shadow 0.4s;
+}
+.stat:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: var(--shadow); }
+.stat b { display: block; font-family: var(--display); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; color: var(--pink); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 0.88rem; color: var(--muted); }
+
+@media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 
 /* night mode: dark text on the lighter pink keeps contrast readable */
 [data-theme="dark"] .status-tag,

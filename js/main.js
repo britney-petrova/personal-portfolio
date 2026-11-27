@@ -106,3 +106,37 @@ const ROLES = ['AI agents that ship', 'automated data pipelines', 'clean, reliab
 
     frame();
 })();
+
+/* ---------- skills marquee ---------- */
+const MARQUEE = ['Python', 'Java', 'FastAPI', 'Claude API', 'LLM workflows', 'REST APIs', 'Flask', 'Supabase', 'MySQL', 'GitHub Actions', 'Linux', 'Prompt engineering', 'JUnit 5', 'Git'];
+
+(function marquee() {
+    const items = MARQUEE.map(t => `<span>${t}</span><i>✦</i>`).join('');
+    $('#marqueeTrack').innerHTML = items + items; // doubled so the loop is seamless
+})();
+
+/* ---------- animated stat counters ---------- */
+(function counters() {
+    const stats = $$('.stat');
+    if (reduceMotion) return; // keep the final numbers already in the HTML
+
+    stats.forEach(s => { $('b', s).textContent = '0' + ($('b', s).dataset.suffix || ''); });
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            observer.unobserve(entry.target);
+            const el = $('b', entry.target);
+            const target = +el.dataset.count, suffix = el.dataset.suffix || '';
+            const start = performance.now(), duration = 1400;
+            (function step(now) {
+                const k = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - k, 3); // ease-out
+                el.textContent = Math.round(target * eased).toLocaleString() + suffix;
+                if (k < 1) requestAnimationFrame(step);
+            })(start);
+        });
+    }, { threshold: 0.6 });
+
+    stats.forEach(s => observer.observe(s));
+})();
