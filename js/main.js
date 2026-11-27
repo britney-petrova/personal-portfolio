@@ -243,19 +243,76 @@ const JOURNEY = [
     // 3) scrapbook decorations: stamps and hand-drawn doodles beside the cards
     const INK = { pink: '#ff6f9f', lilac: '#8f6cf0', gold: '#f0a800', mint: '#25b98a' };
     const DOODLES = {
-        heart:  ['M50 86 C8 56 14 18 38 21 C46 22 50 30 50 35 C50 30 54 22 62 21 C86 18 92 56 50 86 Z'],
-        star:   ['M50 9 L61 38 L92 40 L68 60 L77 91 L50 74 L23 91 L32 60 L8 40 L39 38 Z'],
+        heart:    ['M50 86 C8 56 14 18 38 21 C46 22 50 30 50 35 C50 30 54 22 62 21 C86 18 92 56 50 86 Z'],
+        star:     ['M50 9 L61 38 L92 40 L68 60 L77 91 L50 74 L23 91 L32 60 L8 40 L39 38 Z'],
         squiggle: ['M4 55 Q14 30 24 55 T44 55 T64 55 T84 55 T98 55'],
-        code:   ['M34 24 L12 50 L34 76', 'M60 18 L42 82', 'M66 24 L88 50 L66 76'],
-        sparkle: ['M50 8 C52 38 62 48 92 50 C62 52 52 62 50 92 C48 62 38 52 8 50 C38 48 48 38 50 8 Z'],
-        loop:   ['M6 84 C28 84 40 28 62 40 C86 54 54 86 44 58 C36 36 66 12 94 16']
+        code:     ['M34 24 L12 50 L34 76', 'M60 18 L42 82', 'M66 24 L88 50 L66 76'],
+        sparkle:  ['M50 8 C52 38 62 48 92 50 C62 52 52 62 50 92 C48 62 38 52 8 50 C38 48 48 38 50 8 Z'],
+        loop:     ['M6 84 C28 84 40 28 62 40 C86 54 54 86 44 58 C36 36 66 12 94 16'],
+        spiral:   ['M50 50 C50 43 58 43 58 50 C58 62 40 62 40 48 C40 30 66 30 68 52 C70 74 36 78 30 50 C24 20 64 12 80 36'],
+        swirl:    ['M8 62 C8 28 52 28 52 56 C52 78 26 72 31 56 C35 44 58 50 63 63 C68 76 88 70 94 38'],
+        moon:     ['M62 14 A38 38 0 1 0 86 66 A30 30 0 1 1 62 14 Z'],
+        sun:      ['M50 32 a18 18 0 1 0 0.1 0 Z', 'M50 6 V16', 'M50 84 V94', 'M6 50 H16', 'M84 50 H94', 'M19 19 L26 26', 'M74 74 L81 81', 'M81 19 L74 26', 'M26 74 L19 81'],
+        flower:   ['M44 50 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0', 'M39 28 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0', 'M60 43 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0', 'M52 68 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0', 'M26 68 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0', 'M18 43 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0'],
+        cloud:    ['M26 72 C8 72 8 48 28 48 C30 26 64 26 68 46 C90 44 94 72 72 72 Z'],
+        arrow:    ['M10 78 C22 30 60 24 86 54', 'M86 54 L70 52', 'M86 54 L84 38'],
+        bolt:     ['M56 8 L28 54 H48 L42 92 L72 44 H52 Z'],
+        plane:    ['M8 46 L92 12 L66 88 L48 58 Z', 'M48 58 L92 12', 'M48 58 L46 80 L60 68'],
+        dots:     ['M14 50 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0', 'M38 50 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0', 'M62 50 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0', 'M86 50 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0'],
+        zigzag:   ['M6 62 L22 38 L38 62 L54 38 L70 62 L86 38 L98 54'],
+        cross:    ['M30 30 L70 70', 'M70 30 L30 70'],
+        globe:    ['M10 50 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0', 'M10 50 H90', 'M50 10 C24 30 24 70 50 90', 'M50 10 C76 30 76 70 50 90', 'M18 28 H82', 'M18 72 H82'],
+        /* things you love */
+        coffee:   ['M20 42 H68 V62 C68 76 58 86 44 86 C30 86 20 76 20 62 Z', 'M68 48 C86 48 86 70 68 70', 'M34 32 C28 24 40 20 34 12', 'M52 32 C46 24 58 20 52 12', 'M12 92 H78'],
+        dumbbell: ['M24 34 V66', 'M12 42 V58', 'M76 34 V66', 'M88 42 V58', 'M24 50 H76'],
+        book:     ['M50 30 C38 22 22 22 10 28 V76 C22 70 38 70 50 78 C62 70 78 70 90 76 V28 C78 22 62 22 50 30 Z', 'M50 30 V78'],
+        shuttle:  ['M41 76 A9 9 0 0 0 59 76 Z', 'M43 70 L28 22', 'M57 70 L72 22', 'M50 70 V16', 'M26 20 Q50 6 74 20'],
+        paw:      ['M50 80 C34 80 26 68 35 58 C42 50 58 50 65 58 C74 68 66 80 50 80 Z', 'M17 44 a7 8 0 1 0 14 0 a7 8 0 1 0 -14 0', 'M33 24 a7 8 0 1 0 14 0 a7 8 0 1 0 -14 0', 'M53 24 a7 8 0 1 0 14 0 a7 8 0 1 0 -14 0', 'M69 44 a7 8 0 1 0 14 0 a7 8 0 1 0 -14 0']
     };
-    const DECO = [   // f = how far from the path (0 to 1), dy = distance below the top of the card
-        [{ t: 'stamp', k: 'sofia',  f: 0.28, dy: 8,   s: 132, r: -9,  c: 'lilac' }, { t: 'doodle', k: 'heart',  f: 0.78, dy: 175, s: 64, r: 12,  c: 'pink' }],
-        [{ t: 'stamp', k: 'london', f: 0.3,  dy: 14,  s: 132, r: 8,   c: 'pink'  }, { t: 'doodle', k: 'star',   f: 0.8,  dy: 190, s: 60, r: -10, c: 'gold' }],
-        [{ t: 'doodle', k: 'code',  f: 0.3,  dy: 24,  s: 100, r: -6,  c: 'mint'  }, { t: 'doodle', k: 'squiggle', f: 0.7, dy: 200, s: 100, r: 6, c: 'lilac' }],
-        [{ t: 'doodle', k: 'loop',  f: 0.32, dy: 20,  s: 140, r: 4,   c: 'pink', dashed: true }, { t: 'doodle', k: 'sparkle', f: 0.78, dy: 180, s: 56, r: 10, c: 'gold' }],
-        [{ t: 'stamp', k: 'board',  f: 0.3,  dy: 6,   s: 160, r: -6,  c: 'mint'  }, { t: 'doodle', k: 'star',   f: 0.8,  dy: 120, s: 52, r: 14,  c: 'pink' }]
+    const DECO = [   // f = how far from the path (0 to 1), dy = distance below the top of the card (negative = above it)
+        [   // stop 1: school in Sofia
+            { t: 'stamp',  k: 'sofia',  f: 0.28, dy: 8,    s: 132, r: -9,  c: 'lilac' },
+            { t: 'doodle', k: 'heart',  f: 0.8,  dy: 175,  s: 62,  r: 12,  c: 'pink' },
+            { t: 'doodle', k: 'globe',  f: 0.6,  dy: -150, s: 84,  r: -8,  c: 'lilac' },
+            { t: 'doodle', k: 'sun',    f: 0.96, dy: -130, s: 70,  r: 8,   c: 'gold' },
+            { t: 'doodle', k: 'plane',  f: 0.12, dy: 200,  s: 80,  r: -14, c: 'pink' },
+            { t: 'doodle', k: 'swirl',  f: 0.52, dy: 235,  s: 80,  r: 6,   c: 'mint' },
+            { t: 'doodle', k: 'dots',   f: 0.9,  dy: 70,   s: 66,  r: -10, c: 'gold' }
+        ],
+        [   // stop 2: university in London
+            { t: 'stamp',  k: 'london', f: 0.3,  dy: 14,   s: 132, r: 8,   c: 'pink' },
+            { t: 'doodle', k: 'star',   f: 0.82, dy: 190,  s: 58,  r: -10, c: 'gold' },
+            { t: 'doodle', k: 'coffee', f: 0.7,  dy: 20,   s: 78,  r: 8,   c: 'pink' },
+            { t: 'doodle', k: 'moon',   f: 0.12, dy: 175,  s: 70,  r: -12, c: 'lilac' },
+            { t: 'doodle', k: 'spiral', f: 0.5,  dy: 250,  s: 74,  r: 10,  c: 'gold' },
+            { t: 'doodle', k: 'bolt',   f: 0.96, dy: 110,  s: 44,  r: 12,  c: 'mint' }
+        ],
+        [   // stop 3: Revenanas
+            { t: 'doodle', k: 'code',   f: 0.3,  dy: 24,   s: 100, r: -6,  c: 'mint' },
+            { t: 'doodle', k: 'squiggle', f: 0.7, dy: 205, s: 100, r: 6,   c: 'lilac' },
+            { t: 'doodle', k: 'dumbbell', f: 0.8, dy: 30,  s: 90,  r: -8,  c: 'pink' },
+            { t: 'doodle', k: 'flower', f: 0.3,  dy: 140,  s: 70,  r: 12,  c: 'gold' },
+            { t: 'doodle', k: 'cloud',  f: 0.92, dy: 120,  s: 80,  r: -4,  c: 'mint' },
+            { t: 'doodle', k: 'star',   f: 0.5,  dy: 290,  s: 46,  r: 14,  c: 'pink' }
+        ],
+        [   // stop 4: Clarivate
+            { t: 'doodle', k: 'loop',   f: 0.34, dy: 20,   s: 140, r: 4,   c: 'pink', dashed: true },
+            { t: 'doodle', k: 'sparkle', f: 0.78, dy: 185, s: 54,  r: 10,  c: 'gold' },
+            { t: 'doodle', k: 'book',   f: 0.82, dy: 20,   s: 88,  r: 8,   c: 'mint' },
+            { t: 'doodle', k: 'paw',    f: 0.55, dy: 150,  s: 70,  r: -12, c: 'pink' },
+            { t: 'doodle', k: 'arrow',  f: 0.14, dy: 235,  s: 80,  r: -6,  c: 'lilac' },
+            { t: 'doodle', k: 'cross',  f: 0.96, dy: 140,  s: 34,  r: 0,   c: 'gold' },
+            { t: 'doodle', k: 'zigzag', f: 0.5,  dy: 275,  s: 90,  r: 4,   c: 'mint' }
+        ],
+        [   // stop 5: now
+            { t: 'stamp',  k: 'board',  f: 0.3,  dy: 6,    s: 160, r: -6,  c: 'mint' },
+            { t: 'doodle', k: 'star',   f: 0.82, dy: 100,  s: 50,  r: 14,  c: 'pink' },
+            { t: 'doodle', k: 'shuttle', f: 0.68, dy: 20,  s: 80,  r: 18,  c: 'lilac' },
+            { t: 'doodle', k: 'sun',    f: 0.14, dy: 130,  s: 72,  r: 8,   c: 'gold' },
+            { t: 'doodle', k: 'swirl',  f: 0.5,  dy: 175,  s: 84,  r: -6,  c: 'pink' },
+            { t: 'doodle', k: 'heart',  f: 0.92, dy: 215,  s: 54,  r: -10, c: 'pink' },
+            { t: 'doodle', k: 'sparkle', f: 0.3, dy: 235,  s: 44,  r: 10,  c: 'lilac' }
+        ]
     ];
     const STAMP_TEXT = { sofia: ['SOFIA · BULGARIA ·', '2022'], london: ['LONDON · UNITED KINGDOM ·', '2024'] };
     function decoHTML(d, uid) {
@@ -297,7 +354,15 @@ const JOURNEY = [
         decoEls.push(el);
     }));
     const drawObserver = new IntersectionObserver(entries => entries.forEach(en => {
-        if (en.isIntersecting) { en.target.classList.add('drawn'); drawObserver.unobserve(en.target); }
+        if (en.isIntersecting) {
+            en.target.classList.add('drawn');
+            // start the line-drawing on each stroke (staggered a little)
+            $$('path[pathLength]', en.target).forEach((p, n) => {
+                if (reduceMotion) p.style.strokeDashoffset = '0';
+                else p.style.animation = `doodle-draw 1.6s ${(n * 0.18).toFixed(2)}s ease-in-out forwards`;
+            });
+            drawObserver.unobserve(en.target);
+        }
     }), { threshold: 0.4 });
     decoEls.forEach(el => drawObserver.observe(el));
 
@@ -387,15 +452,25 @@ const JOURNEY = [
     const fx = $('#skyFx'), section = $('#journey');
     if (!fx) return;
     const rnd = (a, b) => a + Math.random() * (b - a);
-    ['w1', 'w2'].forEach(c => { const t = document.createElement('i'); t.className = 'washi ' + c; fx.appendChild(t); });
+    ['w1', 'w2', 'w3', 'w4'].forEach(c => { const t = document.createElement('i'); t.className = 'washi ' + c; fx.appendChild(t); });
     const COLORS = ['#ffc83d', '#ff7aa8', '#a98bff', '#4fd1a1'];
-    const n = Math.round((section.offsetHeight || 1800) / 150);
-    for (let i = 0; i < n; i++) {
+    const h = section.offsetHeight || 1800;
+    // twinkling sparkles
+    for (let i = 0; i < Math.round(h / 90); i++) {
         const s = document.createElement('i');
-        const size = rnd(10, 20), col = COLORS[Math.floor(Math.random() * COLORS.length)];
+        const size = rnd(10, 22), col = COLORS[Math.floor(Math.random() * COLORS.length)];
         s.className = 'paper-spark';
         s.style.cssText = `left:${rnd(2, 98).toFixed(1)}%;top:${rnd(1, 99).toFixed(1)}%;width:${size.toFixed(0)}px;height:${size.toFixed(0)}px;background:${col};animation-duration:${rnd(3, 6).toFixed(1)}s;animation-delay:${(-Math.random() * 5).toFixed(1)}s`;
         fx.appendChild(s);
+    }
+    // confetti dots, little rings and tiny plus signs sprinkled around
+    for (let i = 0; i < Math.round(h / 28); i++) {
+        const d = document.createElement('i');
+        const kind = ['dot', 'dot', 'ring', 'plus'][Math.floor(Math.random() * 4)];
+        const size = kind === 'dot' ? rnd(4, 8) : rnd(9, 15), col = COLORS[Math.floor(Math.random() * COLORS.length)];
+        d.className = 'confetti ' + kind;
+        d.style.cssText = `left:${rnd(2, 98).toFixed(1)}%;top:${rnd(1, 99).toFixed(1)}%;width:${size.toFixed(0)}px;height:${size.toFixed(0)}px;color:${col};animation-duration:${rnd(5, 10).toFixed(1)}s;animation-delay:${(-Math.random() * 8).toFixed(1)}s`;
+        fx.appendChild(d);
     }
 })();
 

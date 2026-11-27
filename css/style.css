@@ -439,6 +439,13 @@ p { color: var(--muted); }
     background: repeating-linear-gradient(135deg, rgba(255,255,255,0.55) 0 7px, transparent 7px 14px), #ffb3cf; }
 .washi.w1 { top: 26px; left: 5%; rotate: -8deg; }
 .washi.w2 { bottom: 30px; right: 6%; rotate: 6deg; background-color: #cdb6ff; }
+.washi.w3 { top: 22%; right: -26px; rotate: 78deg; background-color: #ffe08a; width: 110px; }
+.washi.w4 { bottom: 24%; left: -30px; rotate: -74deg; background-color: #b9ecd6; width: 110px; }
+.confetti { position: absolute; opacity: 0.6; animation: confetti-bob 7s ease-in-out infinite; }
+.confetti.dot  { border-radius: 50%; background: currentColor; }
+.confetti.ring { border-radius: 50%; border: 2.5px solid currentColor; }
+.confetti.plus { background: linear-gradient(currentColor, currentColor) center / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) center / 2.5px 100% no-repeat; }
+@keyframes confetti-bob { 50% { transform: translateY(-9px) rotate(20deg); } }
 .paper-spark { position: absolute; opacity: 0.7; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: spark-twinkle 4s ease-in-out infinite; }
 @keyframes spark-twinkle { 50% { opacity: 0.15; transform: scale(0.5) rotate(30deg); } }
 
@@ -449,8 +456,9 @@ p { color: var(--muted); }
 .deco.stamp { scale: 1.7; mix-blend-mode: multiply; }
 .deco.stamp.drawn { opacity: 0.62; scale: 1; }
 .deco.doodle.drawn { opacity: 0.85; }
-.deco.doodle path[pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s ease-in-out; }
-.deco.doodle.drawn path[pathLength] { stroke-dashoffset: 0; }
+.deco.doodle path[pathLength] { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.deco.doodle.drawn path[pathLength] { animation: doodle-draw 1.6s ease-in-out forwards; }
+@keyframes doodle-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .deco.doodle.drawn svg { animation: doodle-float 6s ease-in-out infinite; }
 @keyframes doodle-float { 50% { transform: translateY(-6px) rotate(3deg); } }
 @media (max-width: 760px) { .tl-deco { display: none; } .washi { width: 90px; height: 26px; } }
