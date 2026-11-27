@@ -152,17 +152,34 @@ $$('.reveal').forEach(el => revealObserver.observe(el));
 /* ---------- about: live London clock + greeting ---------- */
 function tickClock() {
     const now = new Date();
-    const zone = { timeZone: 'Europe/London' };
-    $('#clock').textContent = new Intl.DateTimeFormat('en-GB', { ...zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
-    const hour = +new Intl.DateTimeFormat('en-GB', { ...zone, hour: 'numeric', hourCycle: 'h23' }).format(now);
+    const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+        weekday: 'short', day: 'numeric', month: 'short', timeZoneName: 'short'
+    }).formatToParts(now);
+    const get = type => (parts.find(p => p.type === type) || {}).value;
+    const hh = get('hour'), mm = get('minute');
+
+    $('#clock').textContent = `${hh}:${mm}`;
+    $('#dateline').textContent = `${get('weekday')} ${get('day')} ${get('month')} · ${get('timeZoneName')}`;
+
+    const hour = +hh;
     $('#greeting').textContent =
         hour < 6  ? 'Probably asleep (or debugging) 🌙' :
         hour < 12 ? 'Good morning! ☕' :
         hour < 18 ? 'Good afternoon! 🌸' :
         hour < 22 ? 'Good evening! ✨' : 'Winding down 🌙';
+
+    // analog clock hands. Seconds and minutes come from the raw timestamp, so the
+    // angle only ever increases and the hand never spins backwards at 12.
+    const secs = now.getTime() / 1000;
+    $('#handS').style.transform = `rotate(${Math.floor(secs) * 6}deg)`;
+    $('#handM').style.transform = `rotate(${secs * 0.1}deg)`;
+    $('#handH').style.transform = `rotate(${((hour % 12) + (+mm) / 60) * 30}deg)`;
 }
 tickClock();
-setInterval(tickClock, 20000);
+setInterval(tickClock, 1000);
+// switch the hand animations on only after the first position is set (no spin on load)
+requestAnimationFrame(() => requestAnimationFrame(() => $('.analog').classList.add('ready')));
 
 /* ---------- about: random fact shuffle ---------- */
 const FACTS = [
@@ -173,7 +190,8 @@ const FACTS = [
     'I did my IB at the British School of Sofia in Bulgaria.',
     'One of my pipelines wakes up every 6 hours to read 15 RSS feeds.',
     'I\'d recommend Dexter, and the Ted Bundy documentary on Netflix.',
-    'I have a Pomeranian.',
+    'I\'m a dog person over a cat person, but an animal lover overall.',
+    'I moved from Bulgaria to study in London.',
     'I\'m an ambivert.',
     'My favourite music genres are pop and R&B.',
     'Summer over winter, every time. I love tanning.',
@@ -181,6 +199,8 @@ const FACTS = [
 ];
 let lastFact = -1;
 $('#shuffle').addEventListener('click', () => {
+    const dice = $('#shuffle');
+    dice.classList.remove('roll'); void dice.offsetWidth; dice.classList.add('roll'); // restart the roll animation
     let n;
     do { n = Math.floor(Math.random() * FACTS.length); } while (n === lastFact);
     lastFact = n;

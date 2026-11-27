@@ -115,9 +115,17 @@
 
             <div class="bento">
                 <article class="tile t-bio c-pink reveal">
-                    <h3>The short version</h3>
-                    <p>I'm a Computer Science student at City St George's, University of London, fascinated by AI, LLMs and the kind of backend code that quietly does its job well. This summer I worked in Applied AI R&amp;D at Clarivate, after building production AI agents and data pipelines at Revenanas earlier in the year.</p>
-                    <p>I like turning messy, ambiguous problems into something people can actually use, and then explaining it clearly to whoever needs to hear about it. Away from the screen you'll find me at the gym, exploring the city (particularly cafes), deep in a book or a crime documentary, or on the badminton court.</p>
+                    <div class="bio-text">
+                        <svg class="badge-ring" viewBox="0 0 120 120" aria-hidden="true">
+                            <defs><path id="ringPath" d="M16,60 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+                            <text><textPath href="#ringPath" startOffset="0" textLength="272" lengthAdjust="spacing">computer science ✦ ai &amp; llms ✦ london ✦ </textPath></text>
+                            <text class="center" x="60" y="68" text-anchor="middle">✦</text>
+                        </svg>
+                        <h3 class="squiggle">The short version</h3>
+                        <p>I'm a Computer Science student at City St George's, University of London, fascinated by <mark>AI and LLMs</mark> and the kind of <mark>backend code</mark> that quietly does its job well. This summer I worked in Applied AI R&amp;D at Clarivate, after building production AI agents and data pipelines at Revenanas earlier in the year.</p>
+                        <blockquote class="pull">I like turning messy, ambiguous problems into something people can actually use.</blockquote>
+                        <p>Then I explain it clearly to whoever needs to hear about it. Away from the screen you'll find me at the gym, exploring the city (particularly cafes), deep in a book or a crime documentary, or on the badminton court.</p>
+                    </div>
                     <div class="chips" aria-label="Interests">
                         <span class="chip">🏋️ Gym</span>
                         <span class="chip">☕ Cafe hopping</span>
@@ -128,22 +136,36 @@
                 </article>
 
                 <article class="tile t-time c-lav reveal" style="--d:.08s">
-                    <span class="mini">Right now in London</span>
-                    <div class="clock" id="clock">--:--</div>
-                    <p id="greeting">Hello!</p>
+                    <div class="time-text">
+                        <span class="mini">Right now in London</span>
+                        <div class="clock" id="clock">--:--</div>
+                        <p id="greeting">Hello!</p>
+                        <p class="date" id="dateline"></p>
+                    </div>
+                    <svg class="analog" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle class="face" cx="50" cy="50" r="46"/>
+                        <line class="tick q" x1="50" y1="8" x2="50" y2="13" transform="rotate(0 50 50)"/><line class="tick" x1="50" y1="8" x2="50" y2="11" transform="rotate(30 50 50)"/><line class="tick" x1="50" y1="8" x2="50" y2="11" transform="rotate(60 50 50)"/><line class="tick q" x1="50" y1="8" x2="50" y2="13" transform="rotate(90 50 50)"/><line class="tick" x1="50" y1="8" x2="50" y2="11" transform="rotate(120 50 50)"/><line class="tick" x1="50" y1="8" x2="50" y2="11" transform="rotate(150 50 50)"/><line class="tick q" x1="50" y1="8" x2="50" y2="13" transform="rotate(180 50 50)"/><line class="tick" x1="50" y1="8" x2="50" y2="11" transform="rotate(210 50 50)"/><line class="tick" x1="50" y1="8" x2="50" y2="11" transform="rotate(240 50 50)"/><line class="tick q" x1="50" y1="8" x2="50" y2="13" transform="rotate(270 50 50)"/><line class="tick" x1="50" y1="8" x2="50" y2="11" transform="rotate(300 50 50)"/><line class="tick" x1="50" y1="8" x2="50" y2="11" transform="rotate(330 50 50)"/>
+                        <line class="hand h" id="handH" x1="50" y1="50" x2="50" y2="29"/>
+                        <line class="hand m" id="handM" x1="50" y1="50" x2="50" y2="17"/>
+                        <line class="hand s" id="handS" x1="50" y1="56" x2="50" y2="12"/>
+                        <circle class="pin" cx="50" cy="50" r="3"/>
+                    </svg>
                 </article>
 
                 <article class="tile t-edu c-mint reveal" style="--d:.16s">
+                    <div class="strap" aria-hidden="true"></div>
+                    <div class="slot" aria-hidden="true"></div>
                     <span class="mini">Education</span>
                     <h3>BSc Computer Science</h3>
                     <p class="small">City St George's, University of London (2024&nbsp;–&nbsp;2027)</p>
                     <div class="grades"><span>🎓 First-Class average</span></div>
+                    <div class="id-foot" aria-hidden="true"><div class="barcode"></div><span>BSC · 2027</span></div>
                 </article>
 
                 <article class="tile t-fact c-butter reveal">
                     <span class="mini">Random fact</span>
-                    <p id="fact" class="fact">Press shuffle to learn something about me.</p>
-                    <button class="btn tiny" id="shuffle">🎲 shuffle</button>
+                    <p id="fact" class="fact">Tap the dice to learn something about me.</p>
+                    <button class="dice" id="shuffle" aria-label="Show another random fact" title="Another one!">🎲</button>
                 </article>
 
                 <article class="tile t-learn terminal reveal" style="--d:.08s">
