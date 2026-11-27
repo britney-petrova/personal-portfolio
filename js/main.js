@@ -133,6 +133,92 @@ const MARQUEE = ['Python', 'Java', 'FastAPI', 'Claude API', 'LLM workflows', 'RE
     stats.forEach(s => observer.observe(s));
 })();
 
+/* ---------- journey timeline ---------- */
+// To add or edit an entry, change this list. The newest entry goes first.
+const JOURNEY = [
+    {
+        when: 'Now', icon: '📚', color: 'c-butter', live: true,
+        title: 'Harvard CS50AI',
+        place: 'Self-study · online',
+        points: ['Working through search, knowledge, probability, optimisation, neural networks and NLP.'],
+        tags: ['Python', 'AI']
+    },
+    {
+        when: 'Jul – Sep 2026', icon: '🧪', color: 'c-mint',
+        title: 'Futures Business Intern, Applied AI R&D',
+        place: 'Clarivate · London',
+        points: [
+            'Built a Materials Substitution Intelligence Engine that ranks 6 rare-earth magnet substitutes using Web of Science and Derwent data.',
+            '93% of the engine’s scoring rationales were validated, and I prepared it for a live demo with Mercedes-Benz stakeholders.'
+        ],
+        tags: ['Python', 'Flask', 'Applied AI']
+    },
+    {
+        when: 'Jan – May 2026', icon: '🤖', color: 'c-pink',
+        title: 'Junior Software Engineer',
+        place: 'Revenanas',
+        points: [
+            'Built Revgent, an AI research agent: FastAPI, Claude API and Tavily, with a 5-stage filtering pipeline, 24h caching and exponential backoff.',
+            'Built Context OS, a go-to-market data platform running across 1,765 accounts. It reads 15 RSS feeds every 6 hours via GitHub Actions and syncs to Supabase, HubSpot and Webflow.'
+        ],
+        tags: ['FastAPI', 'Claude API', 'Supabase', 'GitHub Actions'],
+        note: 'Private client work, so no public links.'
+    },
+    {
+        when: '2024 – 2027', icon: '🎓', color: 'c-lav',
+        title: 'BSc Computer Science',
+        place: 'City St George’s, University of London',
+        points: [
+            'First-Class average so far.',
+            'Team project: a pharmacy management system built by 7 developers across 3 teams.'
+        ],
+        tags: ['Algorithms', 'Software engineering', 'Databases']
+    },
+    {
+        when: '2022 – 2024', icon: '🌍', color: 'c-butter',
+        title: 'International Baccalaureate',
+        place: 'British School of Sofia, Bulgaria',
+        points: [
+            'Finished school in Sofia, then moved to London to study Computer Science.',
+            'Duke of Edinburgh’s Bronze Award (2022).'
+        ],
+        tags: ['IB Diploma']
+    }
+];
+
+(function buildTimeline() {
+    const box = $('#timeline');
+    JOURNEY.forEach((e, i) => {
+        const item = document.createElement('article');
+        item.className = 'tl-item ' + (i % 2 ? 'right' : 'left');
+        item.innerHTML = `
+            <div class="tl-card ${e.color} reveal" style="--d:.05s">
+                <span class="tl-when${e.live ? ' live' : ''}">${e.when}</span>
+                <h3>${e.title}</h3>
+                <p class="tl-place">${e.place}</p>
+                <ul>${e.points.map(p => `<li>${p}</li>`).join('')}</ul>
+                ${e.note ? `<p class="tl-note">${e.note}</p>` : ''}
+                <div class="chips">${e.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+            </div>
+            <span class="tl-node" aria-hidden="true">${e.icon}</span>`;
+        box.appendChild(item);
+    });
+
+    // the pink line fills up as you scroll; each dot lights up once reached
+    const fill = $('#tlFill'), nodes = $$('.tl-node', box);
+    function update() {
+        const r = box.getBoundingClientRect();
+        const mark = innerHeight * 0.55;                       // the point on screen the line grows towards
+        const p = Math.min(1, Math.max(0, (mark - r.top) / r.height));
+        fill.style.height = (p * 100) + '%';
+        nodes.forEach(n => n.classList.toggle('on', n.getBoundingClientRect().top + 20 < mark));
+    }
+    if (reduceMotion) { fill.style.height = '100%'; nodes.forEach(n => n.classList.add('on')); return; }
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+})();
+
 /* ---------- scroll reveal ---------- */
 const revealObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
