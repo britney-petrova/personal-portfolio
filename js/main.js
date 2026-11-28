@@ -480,7 +480,7 @@ const JOURNEY = [
 const PROJECTS = [
     {
         icon: '🧲', color: 'c-mint', cats: ['ai', 'web'],
-        title: 'Materials Substitution Intelligence Engine',
+        title: 'Materials Substitution Intelligence Engine', short: 'materials-engine',
         org: 'Clarivate · Applied AI R&D · 2026',
         blurb: 'A full-stack prototype that scores and ranks rare-earth magnet substitutes. Engineers can change the weights live and watch the ranking update.',
         facts: ['6 substitutes ranked', '93% rationale validated', '3 application contexts'],
@@ -489,7 +489,7 @@ const PROJECTS = [
     },
     {
         icon: '🔎', color: 'c-pink', cats: ['ai', 'backend'],
-        title: 'Revgent: AI Research Agent',
+        title: 'Revgent: AI Research Agent', short: 'revgent',
         org: 'Revenanas · 2026',
         blurb: 'Give it a company domain and it plans 7–10 searches with Claude, runs the results through a 5-stage filter and returns verified JSON for Clay CRM.',
         facts: ['5-stage filter pipeline', '24h result caching', 'Retry with backoff'],
@@ -498,7 +498,7 @@ const PROJECTS = [
     },
     {
         icon: '⚙️', color: 'c-lav', cats: ['backend', 'ai'],
-        title: 'Context OS: GTM Automation',
+        title: 'Context OS: GTM Automation', short: 'context-os',
         org: 'Revenanas · 2026',
         blurb: 'Contributed to an AI-driven go-to-market platform linking HubSpot, Supabase, Webflow and Slack. I built and maintained its GitHub Actions pipelines.',
         facts: ['1,765 target accounts', '15 RSS feeds every 6h', 'Weekly AI blog drafts'],
@@ -507,7 +507,7 @@ const PROJECTS = [
     },
     {
         icon: '💊', color: 'c-butter', cats: ['backend'],
-        title: 'Pharmaceutical Ordering System',
+        title: 'Pharmaceutical Ordering System', short: 'pharma-orders',
         org: 'University team project · 7 developers, 3 teams',
         blurb: 'A Java backend for a fictional pharmacy client. I solely owned the Account Management package: role-based login, a 3-state account lifecycle, payment reminders and tiered discounts.',
         facts: ['31 JUnit 5 tests', '2 partner subsystems', 'Cloud-hosted MySQL'],
@@ -516,7 +516,7 @@ const PROJECTS = [
     },
     {
         icon: '🕷️', color: 'c-mint', cats: ['backend'],
-        title: 'Job Postings Scraper',
+        title: 'Job Postings Scraper', short: 'job-scraper',
         org: 'Personal project',
         blurb: 'Collects 40+ full-stack IT jobs a week from We Work Remotely on a schedule and emails me a summary, so I never search by hand.',
         facts: ['40+ jobs a week', '~95% accuracy', 'Scheduled runs'],
@@ -525,7 +525,7 @@ const PROJECTS = [
     },
     {
         icon: '🎀', color: 'c-pink', cats: ['web'],
-        title: 'This Portfolio',
+        title: 'This Portfolio', short: 'portfolio',
         org: 'Personal project · 2026',
         blurb: 'Hand-coded in vanilla HTML, CSS and JavaScript with no frameworks: scroll animations, a live London sky clock and a paper plane that follows the page.',
         facts: ['No frameworks', 'Fully responsive', 'Live London clock'],
@@ -535,65 +535,132 @@ const PROJECTS = [
 ];
 
 (function buildProjects() {
-    const grid = $('#projectGrid'), bar = $('#filters'), countEl = $('#filterCount');
+    const deck = $('#deck'), bar = $('#filters'), countEl = $('#filterCount');
     const CATS = [['all', 'All'], ['ai', 'AI'], ['backend', 'Backend'], ['web', 'Web']];
     const label = Object.fromEntries(CATS);
 
-    grid.innerHTML = PROJECTS.map((p, i) => `
-        <article class="proj ${p.color}" data-cats="${p.cats.join(' ')}" style="--i:${i}">
-            <div class="proj-top">
-                <span class="proj-icon" aria-hidden="true">${p.icon}</span>
-                <span class="proj-cats">${p.cats.map(c => `<span>${label[c]}</span>`).join('')}</span>
+    deck.innerHTML = `
+        <div class="laptop" id="laptop">
+            <div class="lid">
+                <i class="cam"></i>
+                <div class="screen" id="screen" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Projects. Use the left and right arrow keys to change project.">
+                    <div class="chrome">
+                        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <div class="tabs" id="tabs" role="tablist" aria-label="Projects"></div>
+                    </div>
+                    <div class="viewport"><div class="track" id="track"></div></div>
+                </div>
             </div>
-            <h3>${p.title}</h3>
-            <p class="proj-org">${p.org}</p>
-            <p class="proj-blurb">${p.blurb}</p>
-            <ul class="proj-facts">${p.facts.map(f => `<li>${f}</li>`).join('')}</ul>
-            <div class="chips">${p.stack.map(s => `<span class="chip">${s}</span>`).join('')}</div>
-            <div class="proj-foot">${p.links
-                ? p.links.map(l => `<a class="proj-link" href="${l.href}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('')
-                : `<span class="proj-lock">🔒 ${p.private}</span>`}</div>
-        </article>`).join('');
-    const cards = $$('.proj', grid);
+            <div class="base"></div>
+        </div>
+        <div class="deck-ui">
+            <button type="button" class="nav-btn" id="prev" aria-label="Previous project">←</button>
+            <div class="deck-dots" id="dots"></div>
+            <button type="button" class="nav-btn" id="next" aria-label="Next project">→</button>
+        </div>
+        <p class="deck-hint">Drag the screen, swipe, or use the arrow keys</p>
+        <div class="deck-caption" id="caption" aria-live="polite"></div>`;
+    const laptop = $('#laptop'), screen = $('#screen'), track = $('#track'), tabs = $('#tabs'), dots = $('#dots'), caption = $('#caption');
+    const prev = $('#prev'), next = $('#next');
 
+    const footHTML = p => p.links
+        ? p.links.map(l => `<a class="proj-link" href="${l.href}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('')
+        : `<span class="proj-lock">🔒 ${p.private}</span>`;
+    const chipsHTML = p => `<div class="chips">${p.stack.map(s => `<span class="chip">${s}</span>`).join('')}</div>`;
+    const slideHTML = (p, i, n) => `
+        <section class="slide ${p.color}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${p.title}">
+            <div class="s-main">
+                <div class="s-top s-in" style="--k:0"><span class="s-icon" aria-hidden="true">${p.icon}</span><span class="s-cats">${p.cats.map(c => `<span>${label[c]}</span>`).join('')}</span></div>
+                <h3 class="s-in" style="--k:1">${p.title}</h3>
+                <p class="s-org s-in" style="--k:2">${p.org}</p>
+                <p class="s-blurb s-in" style="--k:3">${p.blurb}</p>
+            </div>
+            <ul class="s-facts">${p.facts.map((f, k) => `<li class="s-in" style="--k:${k + 3}">${f}</li>`).join('')}</ul>
+            <div class="s-foot s-in" style="--k:6">${chipsHTML(p)}<div class="s-link">${footHTML(p)}</div></div>
+        </section>`;
+
+    let list = PROJECTS, idx = 0;
+
+    function go(i) {
+        idx = Math.max(0, Math.min(list.length - 1, i));
+        track.style.setProperty('--i', idx);
+        $$('.slide', track).forEach((s, k) => { s.classList.toggle('active', k === idx); s.setAttribute('aria-hidden', k !== idx); });
+        $$('.tab', tabs).forEach((t, k) => { t.classList.toggle('on', k === idx); t.setAttribute('aria-selected', k === idx); });
+        $$('.deck-dots button', dots).forEach((d, k) => d.classList.toggle('on', k === idx));
+        prev.disabled = idx === 0; next.disabled = idx === list.length - 1;
+        const p = list[idx];     // on small screens the details sit under the laptop
+        caption.innerHTML = `<p>${p.blurb}</p>${chipsHTML(p)}<div class="s-link">${footHTML(p)}</div>`;
+    }
+
+    function render(next) {
+        list = next;
+        track.innerHTML = list.map((p, i) => slideHTML(p, i, list.length)).join('');
+        tabs.innerHTML = list.map((p, i) => `<button type="button" role="tab" class="tab" data-i="${i}"><span aria-hidden="true">${p.icon}</span><em>${p.short}</em></button>`).join('');
+        dots.innerHTML = list.map((p, i) => `<button type="button" data-i="${i}" aria-label="Show ${p.title}"></button>`).join('');
+        go(0);
+    }
+
+    // ---- interactions: tabs, dots, arrows, keyboard, drag / swipe, trackpad ----
+    tabs.addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) go(+t.dataset.i); });
+    dots.addEventListener('click', e => { const d = e.target.closest('button'); if (d) go(+d.dataset.i); });
+    prev.addEventListener('click', () => go(idx - 1));
+    next.addEventListener('click', () => go(idx + 1));
+    screen.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') { go(idx + 1); e.preventDefault(); }
+        if (e.key === 'ArrowLeft') { go(idx - 1); e.preventDefault(); }
+    });
+
+    let dragging = false, startX = 0, dx = 0;
+    screen.addEventListener('pointerdown', e => {
+        if (e.target.closest('a, button')) return;
+        dragging = true; startX = e.clientX; dx = 0;
+        track.classList.add('drag'); screen.setPointerCapture(e.pointerId);
+    });
+    screen.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        dx = e.clientX - startX;
+        if ((idx === 0 && dx > 0) || (idx === list.length - 1 && dx < 0)) dx *= 0.3;     // resist at either end
+        track.style.setProperty('--dx', dx + 'px');
+    });
+    const endDrag = () => {
+        if (!dragging) return;
+        dragging = false; track.classList.remove('drag');
+        const w = screen.getBoundingClientRect().width;
+        track.style.setProperty('--dx', '0px');
+        go(Math.abs(dx) > w * 0.15 ? idx + (dx < 0 ? 1 : -1) : idx);
+    };
+    screen.addEventListener('pointerup', endDrag);
+    screen.addEventListener('pointercancel', endDrag);
+
+    let wheelLock = false;      // two-finger sideways swipe on a trackpad
+    screen.addEventListener('wheel', e => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 25) {
+            e.preventDefault();
+            if (!wheelLock) { go(idx + (e.deltaX > 0 ? 1 : -1)); wheelLock = true; setTimeout(() => { wheelLock = false; }, 650); }
+        }
+    }, { passive: false });
+
+    // ---- filters (same pills as before): they decide which projects are on the laptop ----
     bar.innerHTML = CATS.map(([k, name]) => {
         const n = k === 'all' ? PROJECTS.length : PROJECTS.filter(p => p.cats.includes(k)).length;
         return `<button type="button" class="filter${k === 'all' ? ' on' : ''}" data-k="${k}" aria-pressed="${k === 'all'}">${name}<b>${n}</b></button>`;
     }).join('');
-
-    function apply(k) {
-        // remember where each visible card is now, filter, then glide the survivors to their new spots
-        const before = new Map(cards.filter(c => !c.hidden).map(c => [c, c.getBoundingClientRect()]));
-        cards.forEach(c => { c.hidden = !(k === 'all' || c.dataset.cats.split(' ').includes(k)); });
-        let shown = 0;
-        cards.forEach(c => {
-            if (c.hidden) return;
-            const from = before.get(c), to = c.getBoundingClientRect();
-            if (!reduceMotion) {
-                if (from) c.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.3,1.15,.5,1)' });
-                else c.animate([{ opacity: 0, transform: 'scale(0.85) translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: shown * 70, easing: 'ease-out', fill: 'backwards' });
-            }
-            shown++;
-        });
-        countEl.textContent = k === 'all' ? '' : `Showing ${shown} of ${cards.length} projects`;
-    }
-
     bar.addEventListener('click', e => {
         const btn = e.target.closest('.filter');
         if (!btn) return;
+        const k = btn.dataset.k;
         $$('.filter', bar).forEach(b => { const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-        apply(btn.dataset.k);
+        const picked = k === 'all' ? PROJECTS : PROJECTS.filter(p => p.cats.includes(k));
+        render(picked);
+        countEl.textContent = k === 'all' ? '' : `Showing ${picked.length} of ${PROJECTS.length} projects`;
+        screen.classList.remove('flash'); void screen.offsetWidth; screen.classList.add('flash');   // a little screen flicker
     });
 
-    // the first entrance is a staggered pop, triggered as soon as the grid's top edge comes into view
-    // (a tall grid on mobile would never reach a "percentage visible" threshold)
-    new IntersectionObserver((es, ob) => es.forEach(en => {
-        if (en.isIntersecting) {
-            grid.classList.add('in');
-            setTimeout(() => grid.classList.add('settled'), 1800);   // then switch the entrance off so filtering doesn't replay it
-            ob.disconnect();
-        }
-    }), { rootMargin: '0px 0px -12% 0px' }).observe(grid);
+    render(PROJECTS);
+
+    // the lid opens when the laptop scrolls into view
+    if (reduceMotion) laptop.classList.add('open');
+    else new IntersectionObserver((es, ob) => es.forEach(en => { if (en.isIntersecting) { laptop.classList.add('open'); ob.disconnect(); } }), { threshold: 0.3 }).observe(laptop);
 })();
 
 /* ---------- scroll reveal ---------- */
