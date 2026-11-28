@@ -606,6 +606,9 @@ p { color: var(--muted); }
 .tab span { font-size: 1.6cqw; }
 .tab em { font-style: normal; }
 .tab:hover { background: rgba(255, 79, 139, 0.14); }
+.tab { touch-action: none; cursor: grab; }
+.tabs.sorting { cursor: grabbing; }
+.tab.lifted { position: relative; z-index: 5; cursor: grabbing; background: #fff; box-shadow: 0 1cqw 1.8cqw -0.6cqw rgba(120, 40, 80, 0.5); transform-origin: 50% 100%; scale: 1.06; transition: none; }
 .tab.on { background: #fff; color: var(--ink); box-shadow: inset 0 -2px 0 var(--pink); }
 
 .viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; }

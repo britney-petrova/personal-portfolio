@@ -490,7 +490,7 @@ const PROJECTS = [
     {
         icon: '🔎', color: 'c-pink', cats: ['ai', 'backend'],
         title: 'Revgent: AI Research Agent', short: 'revgent',
-        org: 'Revenanas · 2026',
+        org: 'Revenanas · Junior Software Engineer · 2026',
         blurb: 'Give it a company domain and it plans 7–10 searches with Claude, runs the results through a 5-stage filter and returns verified JSON for Clay CRM.',
         facts: ['5-stage filter pipeline', '24h result caching', 'Retry with backoff'],
         stack: ['FastAPI', 'Claude API', 'Tavily', 'Clay CRM', 'Railway'],
@@ -499,7 +499,7 @@ const PROJECTS = [
     {
         icon: '⚙️', color: 'c-lav', cats: ['backend', 'ai'],
         title: 'Context OS: GTM Automation', short: 'context-os',
-        org: 'Revenanas · 2026',
+        org: 'Revenanas · Junior Software Engineer · 2026',
         blurb: 'Contributed to an AI-driven go-to-market platform linking HubSpot, Supabase, Webflow and Slack. I built and maintained its GitHub Actions pipelines.',
         facts: ['1,765 target accounts', '15 RSS feeds every 6h', 'Weekly AI blog drafts'],
         stack: ['GitHub Actions', 'Supabase', 'HubSpot API', 'Webflow CMS', 'Slack'],
@@ -558,7 +558,7 @@ const PROJECTS = [
             <div class="deck-dots" id="dots"></div>
             <button type="button" class="nav-btn" id="next" aria-label="Next project">→</button>
         </div>
-        <p class="deck-hint">Drag the screen, swipe, or use the arrow keys</p>
+        <p class="deck-hint">Swipe the screen to flip through, or drag the tabs to rearrange them</p>
         <div class="deck-caption" id="caption" aria-live="polite"></div>`;
     const laptop = $('#laptop'), screen = $('#screen'), track = $('#track'), tabs = $('#tabs'), dots = $('#dots'), caption = $('#caption');
     const prev = $('#prev'), next = $('#next');
@@ -579,7 +579,7 @@ const PROJECTS = [
             <div class="s-foot s-in" style="--k:6">${chipsHTML(p)}<div class="s-link">${footHTML(p)}</div></div>
         </section>`;
 
-    let list = PROJECTS, idx = 0;
+    let order = PROJECTS.slice(), cat = 'all', list = order, idx = 0;      // `order` is the tab order she can rearrange
 
     function go(i) {
         idx = Math.max(0, Math.min(list.length - 1, i));
@@ -592,16 +592,55 @@ const PROJECTS = [
         caption.innerHTML = `<p>${p.blurb}</p>${chipsHTML(p)}<div class="s-link">${footHTML(p)}</div>`;
     }
 
-    function render(next) {
-        list = next;
+    function render(next, keep) {
+        list = next.slice();
         track.innerHTML = list.map((p, i) => slideHTML(p, i, list.length)).join('');
         tabs.innerHTML = list.map((p, i) => `<button type="button" role="tab" class="tab" data-i="${i}"><span aria-hidden="true">${p.icon}</span><em>${p.short}</em></button>`).join('');
         dots.innerHTML = list.map((p, i) => `<button type="button" data-i="${i}" aria-label="Show ${p.title}"></button>`).join('');
-        go(0);
+        go(keep ? Math.max(0, list.indexOf(keep)) : 0);
     }
+    const visible = () => cat === 'all' ? order : order.filter(p => p.cats.includes(cat));
 
     // ---- interactions: tabs, dots, arrows, keyboard, drag / swipe, trackpad ----
-    tabs.addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) go(+t.dataset.i); });
+    let tabMoved = false;
+    tabs.addEventListener('click', e => { const t = e.target.closest('.tab'); if (t && !tabMoved) go(+t.dataset.i); });
+
+    // drag a tab left or right to change the order of the projects
+    tabs.addEventListener('pointerdown', e => {
+        const tab = e.target.closest('.tab');
+        if (!tab || e.button) return;
+        const startX = e.clientX, startLeft = tab.getBoundingClientRect().left;
+        let live = false;
+        const move = ev => {
+            const dx = ev.clientX - startX;
+            if (!live && Math.abs(dx) < 6) return;
+            if (!live) { live = true; tab.classList.add('lifted'); tabs.classList.add('sorting'); }
+            tab.style.transform = '';                       // measure where the tab sits in the row
+            const home = tab.getBoundingClientRect().left;
+            tab.style.transform = `translateX(${startLeft + dx - home}px)`;
+            const mid = tab.getBoundingClientRect().left + tab.offsetWidth / 2;
+            for (const other of $$('.tab', tabs)) {
+                if (other === tab) continue;
+                const r = other.getBoundingClientRect(), c = r.left + r.width / 2;
+                const before = other.compareDocumentPosition(tab) & Node.DOCUMENT_POSITION_FOLLOWING;   // other comes before tab
+                if (before && mid < c) { tabs.insertBefore(tab, other); break; }
+                if (!before && mid > c) { tabs.insertBefore(tab, other.nextSibling); break; }
+            }
+        };
+        const up = () => {
+            document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up);
+            if (!live) return;
+            tabMoved = true; setTimeout(() => { tabMoved = false; }, 80);
+            tab.classList.remove('lifted'); tabs.classList.remove('sorting'); tab.style.transform = '';
+            const keep = list[idx];
+            const shown = $$('.tab', tabs).map(t => list[+t.dataset.i]);        // the new order of what is on screen
+            const slots = [];                                                   // keep hidden projects where they were
+            order.forEach((p, k) => { if (list.includes(p)) slots.push(k); });
+            shown.forEach((p, n) => { order[slots[n]] = p; });
+            render(visible(), keep);
+        };
+        document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
+    });
     dots.addEventListener('click', e => { const d = e.target.closest('button'); if (d) go(+d.dataset.i); });
     prev.addEventListener('click', () => go(idx - 1));
     next.addEventListener('click', () => go(idx + 1));
@@ -650,13 +689,14 @@ const PROJECTS = [
         if (!btn) return;
         const k = btn.dataset.k;
         $$('.filter', bar).forEach(b => { const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-        const picked = k === 'all' ? PROJECTS : PROJECTS.filter(p => p.cats.includes(k));
+        cat = k;
+        const picked = visible();
         render(picked);
         countEl.textContent = k === 'all' ? '' : `Showing ${picked.length} of ${PROJECTS.length} projects`;
         screen.classList.remove('flash'); void screen.offsetWidth; screen.classList.add('flash');   // a little screen flicker
     });
 
-    render(PROJECTS);
+    render(order);
 
     // the lid opens when the laptop scrolls into view
     if (reduceMotion) laptop.classList.add('open');
