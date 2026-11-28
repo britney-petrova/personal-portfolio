@@ -515,8 +515,8 @@ p { color: var(--muted); }
 }
 .tl-stop { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
 .tl-when { font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.03em; padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,0.75); }
-.tl-when.live::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #2fc77a; animation: pulse-dot 1.8s ease-in-out infinite; }
-@keyframes pulse-dot { 50% { box-shadow: 0 0 0 6px rgba(47, 199, 122, 0.2); } }
+.tl-when.live::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #3fbf80; animation: pulse-dot 1.8s ease-in-out infinite; }
+@keyframes pulse-dot { 50% { box-shadow: 0 0 0 3px rgba(47, 199, 122, 0.1); } }
 
 .tl-body { position: relative; z-index: 1; padding: 1.2rem 1.6rem 1.5rem; }
 /* big faded emoji in the corner */
