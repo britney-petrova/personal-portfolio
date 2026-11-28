@@ -796,6 +796,37 @@ const PROJECTS = [
     show(0);
 })();
 
+/* ---------- contact: postmark with today's date, copy-email button, footer ---------- */
+(function contact() {
+    const now = new Date();
+    const mon = now.toLocaleString('en-GB', { month: 'short', timeZone: 'Europe/London' }).toUpperCase();
+    const day = now.toLocaleString('en-GB', { day: '2-digit', timeZone: 'Europe/London' });
+    const year = now.toLocaleString('en-GB', { year: 'numeric', timeZone: 'Europe/London' });
+    $('#pmDate').textContent = `${day} ${mon}`; $('#pmYear').textContent = year; $('#year').textContent = year;
+
+    const tick = () => { $('#footTime').textContent = now.constructor === Date ? new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : ''; };
+    tick(); setInterval(tick, 30000);
+
+    const btn = $('#copyEmail'), label = $('.copy-label', btn), status = $('#copyStatus');
+    let timer;
+    btn.addEventListener('click', async () => {
+        const email = btn.dataset.email;
+        let ok = false;
+        try { await navigator.clipboard.writeText(email); ok = true; }
+        catch (e) {
+            const ta = document.createElement('textarea');     // fallback for older browsers and file:// previews
+            ta.value = email; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+            try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+            ta.remove();
+        }
+        clearTimeout(timer);
+        btn.classList.toggle('done', ok);
+        label.textContent = ok ? 'Copied ✓' : 'Press Ctrl/Cmd+C';
+        status.textContent = ok ? email + ' copied to your clipboard' : email;
+        timer = setTimeout(() => { btn.classList.remove('done'); label.textContent = 'Copy my email'; status.textContent = ''; }, 2400);
+    });
+})();
+
 /* ---------- scroll reveal ---------- */
 const revealObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
