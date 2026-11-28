@@ -386,7 +386,7 @@ const JOURNEY = [
         const b = box.getBoundingClientRect();
         pts = nodes.map(n => { const r = n.getBoundingClientRect(); return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 }; });
         placeDeco(b);
-        const mobile = innerWidth <= 760, swing = mobile ? 14 : 110;
+        const mobile = innerWidth <= 760, swing = mobile ? 0 : 110;       // phones: a straight line down the left, clear of the tickets
         let d = `M${pts[0].x} ${pts[0].y}`;
         for (let i = 0; i < pts.length - 1; i++) {
             const a = pts[i], c = pts[i + 1], h = c.y - a.y;

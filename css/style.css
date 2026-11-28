@@ -239,7 +239,7 @@ p { color: var(--muted); }
 
 @media (max-width: 900px) {
     .hero-grid { grid-template-columns: 1fr; }
-    .hero-photo { order: -1; width: min(240px, 60vw); justify-self: start; margin-left: 1.5rem; }
+    .hero-photo { order: -1; width: min(240px, 60vw); justify-self: center; margin-inline: auto; }
     .s1 { left: -10%; } .s3 { left: -12%; }
 }
 @media (max-width: 680px) {
