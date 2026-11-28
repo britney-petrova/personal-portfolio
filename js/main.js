@@ -530,7 +530,7 @@ const PROJECTS = [
         blurb: 'Hand-coded in vanilla HTML, CSS and JavaScript with no frameworks: scroll animations, a live London sky clock and a paper plane that follows the page.',
         facts: ['No frameworks', 'Fully responsive', 'Live London clock'],
         stack: ['HTML5', 'CSS3', 'JavaScript', 'Canvas', 'SVG'],
-        links: [{ label: 'GitHub', href: 'https://github.com/britney-petrova/britney-petrova.github.io' }]
+        links: [{ label: 'GitHub', href: 'https://github.com/britney-petrova/personal-portfolio' }]
     }
 ];
 
