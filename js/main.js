@@ -570,7 +570,7 @@ const PROJECTS = [
     const slideHTML = (p, i, n) => `
         <section class="slide ${p.color}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${p.title}">
             <div class="s-main">
-                <div class="s-top s-in" style="--k:0"><span class="s-icon" aria-hidden="true">${p.icon}</span><span class="s-cats">${p.cats.map(c => `<span>${label[c]}</span>`).join('')}</span></div>
+                <div class="s-top s-in" style="--k:0"><span class="s-cats">${p.cats.map(c => `<span>${label[c]}</span>`).join('')}</span></div>
                 <h3 class="s-in" style="--k:1">${p.title}</h3>
                 <p class="s-org s-in" style="--k:2">${p.org}</p>
                 <p class="s-blurb s-in" style="--k:3">${p.blurb}</p>
@@ -761,7 +761,7 @@ const PROJECTS = [
 
     function paint(i) {
         const s = SKILLS[i];
-        sign.innerHTML = `<span class="sk-big" aria-hidden="true">${s.icon}</span><div><h3>${s.name}</h3><p>${s.blurb}</p></div>`;
+        sign.innerHTML = `<div><h3>${s.name}</h3><p>${s.blurb}</p></div>`;
         sign.classList.remove('swing'); void sign.offsetWidth; sign.classList.add('swing');
         stage.innerHTML = `<ul class="sk-grid">${s.items.map(([n, note], k) =>
             `<li class="sk" style="--k:${k}"><div class="sk-sway"><div class="sk-tag"><strong>${n}</strong>${note ? `<span>${note}</span>` : ''}</div></div></li>`).join('')}</ul>
