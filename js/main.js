@@ -703,15 +703,15 @@ const PROJECTS = [
     else new IntersectionObserver((es, ob) => es.forEach(en => { if (en.isIntersecting) { laptop.classList.add('open'); ob.disconnect(); } }), { threshold: 0.3 }).observe(laptop);
 })();
 
-/* ---------- skills: category tabs, skills show where they were used ---------- */
+/* ---------- skills: a pegboard, skills hang on it as swinging tags ---------- */
 (function buildSkills() {
     const SKILLS = [
-        { icon: '🐍', name: 'Languages & web', color: 'c-mint', blurb: 'What I write most of my code in.', items: [
+        { icon: '🐍', name: 'Languages & web', short: 'Languages', color: 'c-mint', blurb: 'What I write most of my code in.', items: [
             ['Python', 'Revgent, Context OS, the job scraper, Clarivate'],
             ['Java 23', 'Pharmaceutical ordering system'],
             ['HTML5', 'This portfolio, the Clarivate prototype UI'],
             ['CSS3', 'This portfolio']] },
-        { icon: '🔌', name: 'Frameworks & APIs', color: 'c-pink', blurb: 'Building services and wiring them to other people\'s.', items: [
+        { icon: '🔌', name: 'Frameworks & APIs', short: 'APIs', color: 'c-pink', blurb: 'Building services and wiring them to other people\'s.', items: [
             ['FastAPI', 'Revgent research agent, in production'],
             ['Flask', 'Materials substitution engine'],
             ['Claude API', 'Query planning and relevance scoring'],
@@ -719,21 +719,21 @@ const PROJECTS = [
             ['Webflow API', 'Automated CMS publishing'],
             ['Tavily', 'Search results for Revgent'],
             ['Slack API', 'Pipeline notifications']] },
-        { icon: '🗄️', name: 'Databases & cloud', color: 'c-lav', blurb: 'Where the data lives and where things run.', items: [
+        { icon: '🗄️', name: 'Databases & cloud', short: 'Cloud', color: 'c-lav', blurb: 'Where the data lives and where things run.', items: [
             ['Supabase (PostgreSQL)', 'Context OS'],
             ['MySQL', 'Pharmacy system, Databases module'],
             ['Railway', 'Deployed the Revgent agent']] },
-        { icon: '⚙️', name: 'DevOps', color: 'c-butter', blurb: 'Making things run on their own.', items: [
+        { icon: '⚙️', name: 'DevOps', short: 'DevOps', color: 'c-butter', blurb: 'Making things run on their own.', items: [
             ['GitHub Actions', 'RSS every 6 hours, weekly blog drafts'],
             ['CI/CD pipelines', 'Context OS'],
             ['Unix / Linux', 'Day-to-day environment']] },
-        { icon: '✨', name: 'AI & LLMs', color: 'c-pink', blurb: 'Putting language models to work in real systems.', items: [
+        { icon: '✨', name: 'AI & LLMs', short: 'AI', color: 'c-pink', blurb: 'Putting language models to work in real systems.', items: [
             ['Claude API', 'Revgent, Context OS'],
             ['Prompt engineering', 'Search planning, relevance scoring'],
             ['Parallel LLM workflows', 'Validation and summaries run concurrently']] },
-        { icon: '🧰', name: 'Tools', color: 'c-mint', blurb: 'What I build with.', items: [
+        { icon: '🧰', name: 'Tools', short: 'Tools', color: 'c-mint', blurb: 'What I build with.', items: [
             ['Git', ''], ['IntelliJ IDEA', ''], ['Cursor', ''], ['VS Code', ''], ['Visual Paradigm', 'UML and system modelling'], ['Office 365', '']] },
-        { icon: '🧠', name: 'Concepts', color: 'c-lav', blurb: 'The computer science underneath.', items: [
+        { icon: '🧠', name: 'Concepts', short: 'Concepts', color: 'c-lav', blurb: 'The computer science underneath.', items: [
             ['OOP', 'Pharmacy system'],
             ['Algorithms', 'Degree modules'],
             ['Data structures', 'Degree modules'],
@@ -742,7 +742,7 @@ const PROJECTS = [
             ['Caching & retry patterns', '24h cache, exponential backoff'],
             ['Unit testing (JUnit 5)', '31 tests'],
             ['Layered architecture', 'Pharmacy system']] },
-        { icon: '💬', name: 'Soft skills', color: 'c-butter', blurb: 'The bit that makes the code useful to people.', items: [
+        { icon: '💬', name: 'Soft skills', short: 'Soft skills', color: 'c-butter', blurb: 'The bit that makes the code useful to people.', items: [
             ['Problem-solving', ''],
             ['Communication', 'Stakeholder and client demos'],
             ['Teamwork', '7 developers, 3 teams'],
@@ -752,49 +752,48 @@ const PROJECTS = [
             ['Adaptability', ''], ['Curiosity', 'CS50AI in progress']] }
     ];
 
-    const tabs = $('#skTabs'), panel = $('#skPanel');
-    let cur = 0;
+    const tabs = $('#skTabs'), stage = $('#skPanel'), sign = $('#skSign');
+    let cur = -1, token = 0;
 
-    tabs.innerHTML = '<i class="sk-ind" aria-hidden="true"></i>' + SKILLS.map((s, i) =>
-        `<button type="button" role="tab" class="sk-tab" id="skt${i}" data-i="${i}" aria-controls="skPanel"><span class="sk-ico" aria-hidden="true">${s.icon}</span><span class="sk-name">${s.name}</span><b>${s.items.length}</b></button>`).join('');
-    const tabEls = $$('.sk-tab', tabs), ind = $('.sk-ind', tabs);
+    tabs.innerHTML = SKILLS.map((s, i) =>
+        `<button type="button" role="tab" class="sk-tab" id="skt${i}" data-i="${i}" aria-controls="skPanel"><span class="sk-ico" aria-hidden="true">${s.icon}</span><span class="sk-name">${s.short}</span></button>`).join('');
+    const tabEls = $$('.sk-tab', tabs);
 
-    function moveInd() {
-        const t = tabEls[cur], vertical = getComputedStyle(tabs).flexDirection === 'column';
-        ind.style.setProperty('--ix', t.offsetLeft + 'px'); ind.style.setProperty('--iy', t.offsetTop + 'px');
-        ind.style.setProperty('--iw', t.offsetWidth + 'px'); ind.style.setProperty('--ih', t.offsetHeight + 'px');
-        if (!vertical && tabs.scrollWidth > tabs.clientWidth)    // phone: keep the chosen pill in view
-            tabs.scrollTo({ left: t.offsetLeft - tabs.clientWidth / 2 + t.offsetWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+    function paint(i) {
+        const s = SKILLS[i];
+        sign.innerHTML = `<span class="sk-big" aria-hidden="true">${s.icon}</span><div><h3>${s.name}</h3><p>${s.blurb}</p></div>`;
+        sign.classList.remove('swing'); void sign.offsetWidth; sign.classList.add('swing');
+        stage.innerHTML = `<ul class="sk-grid">${s.items.map(([n, note], k) =>
+            `<li class="sk" style="--k:${k}"><div class="sk-sway"><div class="sk-tag"><strong>${n}</strong>${note ? `<span>${note}</span>` : ''}</div></div></li>`).join('')}</ul>
+            ${i === 4 ? '<p class="sk-now"><b>Now learning</b> Harvard CS50AI: search, probabilistic reasoning, neural networks and NLP, in Python.</p>' : ''}`;
     }
 
     function show(i, focus) {
+        if (i === cur) { if (focus) tabEls[i].focus(); return; }
+        const first = cur < 0, my = ++token;
         cur = i;
-        const s = SKILLS[i];
         tabEls.forEach((t, k) => { const on = k === i; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
-        panel.setAttribute('aria-labelledby', 'skt' + i);
-        panel.className = 'sk-panel in ' + s.color;
-        panel.innerHTML = `
-            <header class="sk-head">
-                <span class="sk-big" aria-hidden="true">${s.icon}</span>
-                <div><h3>${s.name}</h3><p>${s.blurb}</p></div>
-            </header>
-            <ul class="sk-grid">${s.items.map(([n, note], k) =>
-                `<li class="sk" style="--k:${k}"><strong>${n}</strong>${note ? `<span>${note}</span>` : ''}</li>`).join('')}</ul>
-            ${i === 4 ? '<p class="sk-now"><b>Now learning</b> Harvard CS50AI: search, probabilistic reasoning, neural networks and NLP, in Python.</p>' : ''}`;
-        moveInd();
-        if (focus) tabEls[i].focus();
+        stage.setAttribute('aria-labelledby', 'skt' + i);
+        const old = $$('.sk', stage);
+        if (first || reduceMotion || !old.length) paint(i);
+        else {                                        // the old tags drop off their pegs, then the new ones swing in
+            old.forEach(el => el.classList.add('drop'));
+            setTimeout(() => { if (my === token) paint(i); }, 520);
+        }
+        const t = tabEls[i];
+        if (tabs.scrollWidth > tabs.clientWidth)      // phone: keep the chosen label in view
+            tabs.scrollTo({ left: t.offsetLeft - tabs.clientWidth / 2 + t.offsetWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+        if (focus) t.focus();
     }
 
     tabs.addEventListener('click', e => { const t = e.target.closest('.sk-tab'); if (t) show(+t.dataset.i); });
     tabs.addEventListener('keydown', e => {
-        const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+        const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
         if (e.key in keys) { show((cur + keys[e.key] + SKILLS.length) % SKILLS.length, true); e.preventDefault(); }
         if (e.key === 'Home') { show(0, true); e.preventDefault(); }
         if (e.key === 'End') { show(SKILLS.length - 1, true); e.preventDefault(); }
     });
-    window.addEventListener('resize', moveInd);
     show(0);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInd);
 })();
 
 /* ---------- scroll reveal ---------- */

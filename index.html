@@ -215,12 +215,16 @@
             <div class="wrap">
                 <p class="label reveal">04 — skills</p>
                 <h2 class="reveal">What's in my <em>toolkit</em></h2>
-                <p class="sec-intro reveal">Pick a tab. Each skill says where I've actually used it.</p>
+                <p class="sec-intro reveal">Pick a shelf label. Every tag says where I've actually used the skill.</p>
 
-                <!-- tabs and cards are built from the SKILLS list in js/main.js -->
-                <div class="skills">
-                    <div class="sk-tabs reveal" id="skTabs" role="tablist" aria-label="Skill categories" aria-orientation="vertical"></div>
-                    <div class="sk-panel reveal" id="skPanel" role="tabpanel" aria-live="polite"></div>
+                <!-- the pegboard is built from the SKILLS list in js/main.js -->
+                <div class="board reveal" id="board">
+                    <div class="sk-sign-wrap"><div class="sk-sign" id="skSign" aria-live="polite"></div></div>
+                    <div class="sk-stage" id="skPanel" role="tabpanel"></div>
+                    <div class="sk-shelf">
+                        <div class="sk-tabs" id="skTabs" role="tablist" aria-label="Skill categories"></div>
+                        <div class="sk-lip" aria-hidden="true"></div>
+                    </div>
                 </div>
             </div>
         </section>
