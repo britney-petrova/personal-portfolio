@@ -1023,10 +1023,10 @@ mark {
 .pc-status { min-height: 1.4em; margin-top: 0.8rem; font-family: var(--mono); font-size: 0.78rem; color: var(--pink-deep); }
 .pc-addr { border-left: 2px dashed rgba(43, 27, 46, 0.22); }
 .pc-top { position: relative; display: flex; justify-content: flex-end; height: 120px; margin-bottom: 1.2rem; }
-.stamp { position: relative; display: grid; place-content: center; width: 92px; height: 112px; text-align: center; border: 2.5px dashed rgba(224, 51, 111, 0.55); border-radius: 6px; padding: 6px;
+.pc-stamp { position: relative; display: grid; place-content: center; width: 92px; height: 112px; text-align: center; border: 2.5px dashed rgba(224, 51, 111, 0.55); border-radius: 6px; padding: 6px;
     background: linear-gradient(160deg, #ffd0e0, #ffb3cf); box-shadow: inset 0 0 0 5px #fff6fa, 0 8px 14px -8px rgba(120, 40, 80, 0.5); }
-.stamp span { font-family: var(--display); font-weight: 700; font-size: 1.9rem; color: var(--pink-deep); line-height: 1; }
-.stamp small { margin-top: 0.3rem; font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pink-deep); }
+.pc-stamp span { font-family: var(--display); font-weight: 700; font-size: 1.9rem; color: var(--pink-deep); line-height: 1; }
+.pc-stamp small { margin-top: 0.3rem; font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pink-deep); }
 .postmark { position: absolute; right: 34px; top: 4px; width: 210px; color: rgba(112, 72, 190, 0.7); rotate: -8deg; mix-blend-mode: multiply; }
 .pc-lines { list-style: none; display: grid; gap: 0.2rem; }
 .pc-lines li { display: flex; align-items: baseline; gap: 0.9rem; padding: 0.7rem 0 0.35rem; border-bottom: 1.5px solid rgba(43, 27, 46, 0.18); }
@@ -1036,8 +1036,8 @@ mark {
 .pc-lines b { font-weight: 500; background: none; }
 
 /* the stamp and postmark land when the card scrolls into view */
-.js .postcard .stamp { opacity: 0; } .js .postcard .postmark { opacity: 0; }
-.js .postcard.in .stamp { animation: stamp-down 0.7s 0.7s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.js .postcard .pc-stamp { opacity: 0; } .js .postcard .postmark { opacity: 0; }
+.js .postcard.in .pc-stamp { animation: stamp-down 0.7s 0.7s cubic-bezier(.3, 1.6, .5, 1) forwards; }
 .js .postcard.in .postmark { animation: mark-in 0.5s 1.25s ease-out forwards; }
 @keyframes stamp-down { 0% { opacity: 0; transform: translateY(-26px) scale(1.6) rotate(8deg); } 100% { opacity: 1; transform: none; } }
 @keyframes mark-in { 0% { opacity: 0; transform: scale(1.25); } 100% { opacity: 1; transform: none; } }
