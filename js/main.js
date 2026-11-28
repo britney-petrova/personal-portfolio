@@ -162,7 +162,7 @@ const JOURNEY = [
         place: 'Revenanas',
         points: [
             'Built Revgent, an AI research agent: FastAPI, Claude API and Tavily, with a 5-stage filtering pipeline, 24h caching and exponential backoff.',
-            'Built Context OS, a go-to-market data platform running across 1,765 accounts. It reads 15 RSS feeds every 6 hours via GitHub Actions and syncs to Supabase, HubSpot and Webflow.'
+            'Contributed to Context OS, an AI-driven go-to-market platform. I built and maintained its GitHub Actions pipelines (RSS ingestion every 6 hours across 15 feeds, a weekly sync) and integrated the HubSpot and Webflow APIs across 1,765 accounts.'
         ],
         tags: ['FastAPI', 'Claude API', 'Supabase', 'GitHub Actions'],
         note: 'Private client work, so no public links.'
@@ -472,6 +472,128 @@ const JOURNEY = [
         d.style.cssText = `left:${rnd(2, 98).toFixed(1)}%;top:${rnd(1, 99).toFixed(1)}%;width:${size.toFixed(0)}px;height:${size.toFixed(0)}px;color:${col};animation-duration:${rnd(5, 10).toFixed(1)}s;animation-delay:${(-Math.random() * 8).toFixed(1)}s`;
         fx.appendChild(d);
     }
+})();
+
+/* ---------- projects: cards built from data, with category filters ---------- */
+// To add or edit a project, change this list. cats: any of 'ai', 'backend', 'web'.
+// links: [{ label, href }]. private: text shown instead of links when the code isn't public.
+const PROJECTS = [
+    {
+        icon: '🧲', color: 'c-mint', cats: ['ai', 'web'],
+        title: 'Materials Substitution Intelligence Engine',
+        org: 'Clarivate · Applied AI R&D · 2026',
+        blurb: 'A full-stack prototype that scores and ranks rare-earth magnet substitutes. Engineers can change the weights live and watch the ranking update.',
+        facts: ['6 substitutes ranked', '93% rationale validated', '3 application contexts'],
+        stack: ['Python', 'Flask', 'HTML/JS', 'Web of Science API', 'Derwent API'],
+        private: 'Internal prototype, no public link'
+    },
+    {
+        icon: '🔎', color: 'c-pink', cats: ['ai', 'backend'],
+        title: 'Revgent: AI Research Agent',
+        org: 'Revenanas · 2026',
+        blurb: 'Give it a company domain and it plans 7–10 searches with Claude, runs the results through a 5-stage filter and returns verified JSON for Clay CRM.',
+        facts: ['5-stage filter pipeline', '24h result caching', 'Retry with backoff'],
+        stack: ['FastAPI', 'Claude API', 'Tavily', 'Clay CRM', 'Railway'],
+        private: 'Private client work'
+    },
+    {
+        icon: '⚙️', color: 'c-lav', cats: ['backend', 'ai'],
+        title: 'Context OS: GTM Automation',
+        org: 'Revenanas · 2026',
+        blurb: 'Contributed to an AI-driven go-to-market platform linking HubSpot, Supabase, Webflow and Slack. I built and maintained its GitHub Actions pipelines.',
+        facts: ['1,765 target accounts', '15 RSS feeds every 6h', 'Weekly AI blog drafts'],
+        stack: ['GitHub Actions', 'Supabase', 'HubSpot API', 'Webflow CMS', 'Slack'],
+        private: 'Private client work'
+    },
+    {
+        icon: '💊', color: 'c-butter', cats: ['backend'],
+        title: 'Pharmaceutical Ordering System',
+        org: 'University team project · 7 developers, 3 teams',
+        blurb: 'A Java backend for a fictional pharmacy client. I solely owned the Account Management package: role-based login, a 3-state account lifecycle, payment reminders and tiered discounts.',
+        facts: ['31 JUnit 5 tests', '2 partner subsystems', 'Cloud-hosted MySQL'],
+        stack: ['Java 23', 'OOP', 'MySQL', 'JUnit 5', 'Git'],
+        private: 'Group coursework'
+    },
+    {
+        icon: '🕷️', color: 'c-mint', cats: ['backend'],
+        title: 'Job Postings Scraper',
+        org: 'Personal project',
+        blurb: 'Collects 40+ full-stack IT jobs a week from We Work Remotely on a schedule and emails me a summary, so I never search by hand.',
+        facts: ['40+ jobs a week', '~95% accuracy', 'Scheduled runs'],
+        stack: ['Python', 'BeautifulSoup', 'Requests', 'CSV'],
+        links: [{ label: 'GitHub', href: 'https://github.com/britney-petrova/job-postings-scraper' }]
+    },
+    {
+        icon: '🎀', color: 'c-pink', cats: ['web'],
+        title: 'This Portfolio',
+        org: 'Personal project · 2026',
+        blurb: 'Hand-coded in vanilla HTML, CSS and JavaScript with no frameworks: scroll animations, a live London sky clock and a paper plane that follows the page.',
+        facts: ['No frameworks', 'Fully responsive', 'Live London clock'],
+        stack: ['HTML5', 'CSS3', 'JavaScript', 'Canvas', 'SVG'],
+        links: [{ label: 'GitHub', href: 'https://github.com/britney-petrova/britney-petrova.github.io' }]
+    }
+];
+
+(function buildProjects() {
+    const grid = $('#projectGrid'), bar = $('#filters'), countEl = $('#filterCount');
+    const CATS = [['all', 'All'], ['ai', 'AI'], ['backend', 'Backend'], ['web', 'Web']];
+    const label = Object.fromEntries(CATS);
+
+    grid.innerHTML = PROJECTS.map((p, i) => `
+        <article class="proj ${p.color}" data-cats="${p.cats.join(' ')}" style="--i:${i}">
+            <div class="proj-top">
+                <span class="proj-icon" aria-hidden="true">${p.icon}</span>
+                <span class="proj-cats">${p.cats.map(c => `<span>${label[c]}</span>`).join('')}</span>
+            </div>
+            <h3>${p.title}</h3>
+            <p class="proj-org">${p.org}</p>
+            <p class="proj-blurb">${p.blurb}</p>
+            <ul class="proj-facts">${p.facts.map(f => `<li>${f}</li>`).join('')}</ul>
+            <div class="chips">${p.stack.map(s => `<span class="chip">${s}</span>`).join('')}</div>
+            <div class="proj-foot">${p.links
+                ? p.links.map(l => `<a class="proj-link" href="${l.href}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('')
+                : `<span class="proj-lock">🔒 ${p.private}</span>`}</div>
+        </article>`).join('');
+    const cards = $$('.proj', grid);
+
+    bar.innerHTML = CATS.map(([k, name]) => {
+        const n = k === 'all' ? PROJECTS.length : PROJECTS.filter(p => p.cats.includes(k)).length;
+        return `<button type="button" class="filter${k === 'all' ? ' on' : ''}" data-k="${k}" aria-pressed="${k === 'all'}">${name}<b>${n}</b></button>`;
+    }).join('');
+
+    function apply(k) {
+        // remember where each visible card is now, filter, then glide the survivors to their new spots
+        const before = new Map(cards.filter(c => !c.hidden).map(c => [c, c.getBoundingClientRect()]));
+        cards.forEach(c => { c.hidden = !(k === 'all' || c.dataset.cats.split(' ').includes(k)); });
+        let shown = 0;
+        cards.forEach(c => {
+            if (c.hidden) return;
+            const from = before.get(c), to = c.getBoundingClientRect();
+            if (!reduceMotion) {
+                if (from) c.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.3,1.15,.5,1)' });
+                else c.animate([{ opacity: 0, transform: 'scale(0.85) translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: shown * 70, easing: 'ease-out', fill: 'backwards' });
+            }
+            shown++;
+        });
+        countEl.textContent = k === 'all' ? '' : `Showing ${shown} of ${cards.length} projects`;
+    }
+
+    bar.addEventListener('click', e => {
+        const btn = e.target.closest('.filter');
+        if (!btn) return;
+        $$('.filter', bar).forEach(b => { const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        apply(btn.dataset.k);
+    });
+
+    // the first entrance is a staggered pop, triggered as soon as the grid's top edge comes into view
+    // (a tall grid on mobile would never reach a "percentage visible" threshold)
+    new IntersectionObserver((es, ob) => es.forEach(en => {
+        if (en.isIntersecting) {
+            grid.classList.add('in');
+            setTimeout(() => grid.classList.add('settled'), 1800);   // then switch the entrance off so filtering doesn't replay it
+            ob.disconnect();
+        }
+    }), { rootMargin: '0px 0px -12% 0px' }).observe(grid);
 })();
 
 /* ---------- scroll reveal ---------- */
