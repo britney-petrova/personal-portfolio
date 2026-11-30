@@ -36,6 +36,28 @@ const roles = () => isBG() && BG ? BG.roles : ROLES_EN;
 
 (function typewriter() {
     const el = $('#typed');
+
+    // Reserve room for the tallest phrase, so a phrase that wraps onto a new line never changes the page height
+    // (that was making the page nudge up and down while you read further down, most visibly in Bulgarian on phones)
+    const sub = el.closest('.hero-sub');
+    let lastWidth = 0;
+    function reserve() {
+        const keep = el.textContent;
+        sub.style.minHeight = '0px';
+        let tallest = 0;
+        roles().forEach(r => { el.textContent = r; tallest = Math.max(tallest, sub.offsetHeight); });
+        el.textContent = keep;
+        sub.style.minHeight = tallest + 'px';
+        lastWidth = window.innerWidth;
+    }
+    reserve();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserve);
+    window.addEventListener('load', reserve);
+    let rt; window.addEventListener('resize', () => {                // only when the width changes (phones resize their height while scrolling)
+        if (window.innerWidth === lastWidth) return;
+        clearTimeout(rt); rt = setTimeout(reserve, 150);
+    });
+    onLang(reserve);
     if (reduceMotion) { el.textContent = roles()[0]; onLang(() => { el.textContent = roles()[0]; }); return; }
     let role = 0, chars = 0, deleting = false;
     (function tick() {
