@@ -535,7 +535,8 @@ p { color: var(--muted); }
 @media (max-width: 760px) {
     .sky-band { margin: 2rem 8px; border-radius: 32px; }
     .tl-item { grid-template-columns: 46px 1fr; }
-    .tl-node { grid-column: 1 !important; width: 42px; height: 42px; font-size: 1.1rem; }
+    .tl-node { grid-column: 1 !important; width: 38px; height: 38px; font-size: 1rem; }
+    .tl-node.on { transform: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent), 0 6px 10px -8px rgba(120, 40, 80, 0.4); }   /* keep the glow inside its own column so it never touches the ticket */
     .tl-item.left .tl-card, .tl-item.right .tl-card { grid-column: 2; grid-row: 1; }
     .js .tl-item.left .tl-card.reveal, .js .tl-item.right .tl-card.reveal { transform: translateY(26px); }
     .js .tl-item .tl-card.reveal.in { transform: none; }
