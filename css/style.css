@@ -18,9 +18,9 @@
     --shadow: 0 10px 30px -12px rgba(120, 40, 80, 0.25);
     --radius: 24px;
 
-    --display: 'Fraunces', Georgia, serif;
-    --body: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
-    --mono: 'DM Mono', ui-monospace, monospace;
+    --display: 'Fraunces', 'Playfair Display', Georgia, serif;
+    --body: 'DM Sans', 'Manrope', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'DM Mono', 'JetBrains Mono', ui-monospace, monospace;
 }
 
 
@@ -111,10 +111,33 @@ p { color: var(--muted); }
 }
 .nav nav a:hover { color: var(--ink); background: var(--c-pink); }
 
+/* EN / БГ switch: a little two-part pill, the pink half slides to the chosen language */
+.lang {
+    position: relative; flex: none; display: inline-flex; padding: 3px; margin-left: 0.2rem;
+    border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.7);
+    font: 500 0.72rem var(--mono); letter-spacing: 0.04em; cursor: pointer; color: var(--muted);
+}
+.lang::before {
+    content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+    border-radius: 999px; background: var(--pink); box-shadow: 0 4px 10px -4px var(--pink);
+    transition: transform 0.4s cubic-bezier(.3,1.4,.5,1);
+}
+html[lang="bg"] .lang::before { transform: translateX(100%); }
+.lang span { position: relative; min-width: 2.3rem; padding: 4px 0; text-align: center; transition: color 0.25s; }
+.lang span.on { color: #fff; }
+.lang:hover { border-color: var(--pink); }
+.lang:focus-visible { outline: 2px solid var(--pink-deep); outline-offset: 2px; }
+
+/* Bulgarian text runs longer: let long words wrap instead of pushing the layout */
+html[lang="bg"] body { overflow-wrap: break-word; }
+html[lang="bg"] .s-facts::before { content: "основни факти"; }
+html[lang="bg"] .watermark { font-size: clamp(3.6rem, 11vw, 8.4rem); }
+
 /* small screens: let the links scroll sideways instead of disappearing */
 @media (max-width: 680px) {
-    .nav { gap: 0.6rem; padding: 8px 14px; }
-    .nav nav { overflow-x: auto; scrollbar-width: none; max-width: 56vw; }
+    .nav { gap: 0.5rem; padding: 8px 12px; }
+    .nav nav { overflow-x: auto; scrollbar-width: none; max-width: 46vw; }
+    .lang span { min-width: 2rem; }
     .nav nav::-webkit-scrollbar { display: none; }
 }
 

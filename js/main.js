@@ -6,6 +6,15 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* ---------- language: English (default) or Bulgarian, see js/i18n.js ---------- */
+const BG = window.BG || null;
+let LANG = BG && document.documentElement.lang === 'bg' ? 'bg' : 'en';
+const isBG = () => LANG === 'bg';
+const LANG_HOOKS = [];                                   // each part of the page registers a function that re-draws it
+const onLang = fn => LANG_HOOKS.push(fn);
+const LOCALE = () => isBG() ? 'bg-BG' : 'en-GB';
+const londonMonth = d => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', month: 'numeric' }).format(d);
+
 /* ---------- hero: split the name into letters (for the pop-in) ---------- */
 let letterIndex = 0;
 $$('[data-split]').forEach(el => {
@@ -22,18 +31,19 @@ $$('[data-split]').forEach(el => {
 });
 
 /* ---------- hero: typewriter ---------- */
-const ROLES = ['AI agents that ship', 'automated data pipelines', 'clean, reliable backends', 'LLM workflows', 'things people actually use'];
+const ROLES_EN = ['AI agents that ship', 'automated data pipelines', 'clean, reliable backends', 'LLM workflows', 'things people actually use'];
+const roles = () => isBG() && BG ? BG.roles : ROLES_EN;
 
 (function typewriter() {
     const el = $('#typed');
-    if (reduceMotion) { el.textContent = ROLES[0]; return; }
+    if (reduceMotion) { el.textContent = roles()[0]; onLang(() => { el.textContent = roles()[0]; }); return; }
     let role = 0, chars = 0, deleting = false;
     (function tick() {
-        const word = ROLES[role];
+        const word = roles()[role];
         el.textContent = word.slice(0, chars);
         let delay = deleting ? 35 : 75;
-        if (!deleting && chars === word.length) { deleting = true; delay = 1600; }   // pause on the full word
-        else if (deleting && chars === 0) { deleting = false; role = (role + 1) % ROLES.length; delay = 350; }
+        if (!deleting && chars >= word.length) { deleting = true; delay = 1600; }   // pause on the full word
+        else if (deleting && chars <= 0) { deleting = false; role = (role + 1) % roles().length; delay = 350; }
         chars += deleting ? -1 : 1;
         setTimeout(tick, delay);
     })();
@@ -186,21 +196,19 @@ const JOURNEY = [
     }
 ];
 
+const jx = (e, i) => isBG() && BG && BG.journey[i] ? Object.assign({}, e, BG.journey[i]) : e;   // the stop in the current language
+
 (function buildTimeline() {
     const box = $('#timeline');
     const NS = 'http://www.w3.org/2000/svg';
 
     // 1) the stops (cards alternate left / right, a round marker sits on the path)
-    JOURNEY.forEach((e, i) => {
-        const item = document.createElement('article');
-        item.className = 'tl-item ' + (i % 2 ? 'right' : 'left');
-        item.style.setProperty('--accent', e.accent);
-        const num = String(i + 1).padStart(2, '0');
-        item.innerHTML = `
-            <div class="tl-card reveal" style="--d:.05s">
-                <div class="tl-inner">
+    const innerHTML = (e0, i) => {
+        const e = jx(e0, i), base = e0, num = String(i + 1).padStart(2, '0');
+        const tags = e.tags || base.tags;
+        return `
                     <div class="tl-head">
-                        <span class="tl-stop">✈ Stop ${num}</span>
+                        <span class="tl-stop">✈ ${isBG() && BG ? BG.ui.stop : 'Stop'} ${num}</span>
                         <span class="tl-when${e.live ? ' live' : ''}">${e.when}</span>
                     </div>
                     <div class="tl-body">
@@ -208,10 +216,17 @@ const JOURNEY = [
                         <p class="tl-place">${e.place}</p>
                         <ul>${e.points.map(p => `<li>${p}</li>`).join('')}</ul>
                         ${e.note ? `<p class="tl-note">${e.note}</p>` : ''}
-                        <div class="chips">${e.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+                        <div class="chips">${tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
                     </div>
-                    <span class="tl-ghost" aria-hidden="true">${e.icon}</span>
-                </div>
+                    <span class="tl-ghost" aria-hidden="true">${e.icon}</span>`;
+    };
+    JOURNEY.forEach((e, i) => {
+        const item = document.createElement('article');
+        item.className = 'tl-item ' + (i % 2 ? 'right' : 'left');
+        item.style.setProperty('--accent', e.accent);
+        item.innerHTML = `
+            <div class="tl-card reveal" style="--d:.05s">
+                <div class="tl-inner">${innerHTML(e, i)}</div>
             </div>
             <span class="tl-node" aria-hidden="true">${e.icon}</span>`;
         box.appendChild(item);
@@ -314,15 +329,17 @@ const JOURNEY = [
             { t: 'doodle', k: 'sparkle', f: 0.3, dy: 235,  s: 44,  r: 10,  c: 'lilac' }
         ]
     ];
-    const STAMP_TEXT = { sofia: ['SOFIA · BULGARIA ·', '2022'], london: ['LONDON · UNITED KINGDOM ·', '2024'] };
+    const STAMP_TEXT = () => isBG() && BG
+        ? { sofia: [BG.ui.stampSofia, '2022'], london: [BG.ui.stampLondon, '2024'] }
+        : { sofia: ['SOFIA · BULGARIA ·', '2022'], london: ['LONDON · UNITED KINGDOM ·', '2024'] };
     function decoHTML(d, uid) {
         const col = INK[d.c];
         if (d.t === 'stamp' && d.k === 'board') {
-            return `<svg viewBox="0 0 160 76" style="color:${col}"><g filter="url(#inkRough)" fill="none" stroke="currentColor"><rect x="4" y="4" width="152" height="68" rx="10" stroke-width="3"/><rect x="11" y="11" width="138" height="54" rx="6" stroke-width="1.4"/><text x="80" y="38" text-anchor="middle" font-family="DM Mono, monospace" font-weight="500" font-size="14" letter-spacing="1.5" fill="currentColor" stroke="none">NOW BOARDING</text><text x="80" y="56" text-anchor="middle" font-family="DM Mono, monospace" font-size="10" letter-spacing="3" fill="currentColor" stroke="none">✈  CS50AI  ✈</text></g></svg>`;
+            return `<svg viewBox="0 0 160 76" style="color:${col}"><g filter="url(#inkRough)" fill="none" stroke="currentColor"><rect x="4" y="4" width="152" height="68" rx="10" stroke-width="3"/><rect x="11" y="11" width="138" height="54" rx="6" stroke-width="1.4"/><text x="80" y="38" text-anchor="middle" font-family="DM Mono, JetBrains Mono, monospace" font-weight="500" font-size="14" letter-spacing="1.5" fill="currentColor" stroke="none">${isBG() && BG ? BG.ui.boarding : 'NOW BOARDING'}</text><text x="80" y="56" text-anchor="middle" font-family="DM Mono, JetBrains Mono, monospace" font-size="10" letter-spacing="3" fill="currentColor" stroke="none">✈  CS50AI  ✈</text></g></svg>`;
         }
         if (d.t === 'stamp') {
-            const [ring, year] = STAMP_TEXT[d.k];
-            return `<svg viewBox="0 0 120 120" style="color:${col}"><defs><path id="ring${uid}" d="M60,60 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><g filter="url(#inkRough)" fill="none" stroke="currentColor"><circle cx="60" cy="60" r="56" stroke-width="3"/><circle cx="60" cy="60" r="49" stroke-width="1.2"/><circle cx="60" cy="60" r="27" stroke-width="1.2"/><text font-family="DM Mono, monospace" font-size="9.5" letter-spacing="1.6" fill="currentColor" stroke="none"><textPath href="#ring${uid}" startOffset="0">${ring.repeat(1)}</textPath></text><text x="60" y="67" text-anchor="middle" font-family="Fraunces, serif" font-weight="700" font-size="19" fill="currentColor" stroke="none">${year}</text></g></svg>`;
+            const [ring, year] = STAMP_TEXT()[d.k];
+            return `<svg viewBox="0 0 120 120" style="color:${col}"><defs><path id="ring${uid}" d="M60,60 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><g filter="url(#inkRough)" fill="none" stroke="currentColor"><circle cx="60" cy="60" r="56" stroke-width="3"/><circle cx="60" cy="60" r="49" stroke-width="1.2"/><circle cx="60" cy="60" r="27" stroke-width="1.2"/><text font-family="DM Mono, JetBrains Mono, monospace" font-size="9.5" letter-spacing="1.6" fill="currentColor" stroke="none"><textPath href="#ring${uid}" startOffset="0">${ring.repeat(1)}</textPath></text><text x="60" y="67" text-anchor="middle" font-family="Fraunces, serif" font-weight="700" font-size="19" fill="currentColor" stroke="none">${year}</text></g></svg>`;
         }
         const paths = DOODLES[d.k].map(p => d.dashed
             ? `<path d="${p}" stroke-dasharray="3 7"/>`
@@ -349,7 +366,7 @@ const JOURNEY = [
         el.style.width = d.s + 'px';
         el.style.transitionDelay = (k * 0.25) + 's';
         el.innerHTML = decoHTML(d, i + '' + k);
-        el._d = d; el._i = i;
+        el._d = d; el._i = i; el._u = i + '' + k;
         deco.appendChild(el);
         decoEls.push(el);
     }));
@@ -365,6 +382,13 @@ const JOURNEY = [
         }
     }), { threshold: 0.4 });
     decoEls.forEach(el => drawObserver.observe(el));
+
+    // language switch: rewrite the cards and the stamps in place (the path and plane stay as they are)
+    onLang(() => {
+        $$('.tl-item', box).forEach((item, i) => { $('.tl-inner', item).innerHTML = innerHTML(JOURNEY[i], i); });
+        decoEls.forEach(el => { if (el._d.t === 'stamp') el.innerHTML = decoHTML(el._d, el._u); });
+        layout();
+    });
 
     function placeDeco(b) {
         const items = $$('.tl-item', box);
@@ -537,7 +561,9 @@ const PROJECTS = [
 (function buildProjects() {
     const deck = $('#deck'), bar = $('#filters'), countEl = $('#filterCount');
     const CATS = [['all', 'All'], ['ai', 'AI'], ['backend', 'Backend'], ['web', 'Web']];
-    const label = Object.fromEntries(CATS);
+    const label = c => isBG() && BG ? BG.ui.cats[c] : Object.fromEntries(CATS)[c];
+    const UI = () => isBG() && BG ? BG.ui : null;
+    const lp = p => isBG() && BG && BG.projects[p.short] ? Object.assign({}, p, BG.projects[p.short]) : p;     // the project in the current language
 
     deck.innerHTML = `
         <div class="laptop" id="laptop">
@@ -558,19 +584,21 @@ const PROJECTS = [
             <div class="deck-dots" id="dots"></div>
             <button type="button" class="nav-btn" id="next" aria-label="Next project">→</button>
         </div>
-        <p class="deck-hint">Swipe the screen to flip through, or drag the tabs to rearrange them</p>
+        <p class="deck-hint" id="deckHint">Swipe the screen to flip through, or drag the tabs to rearrange them</p>
         <div class="deck-caption" id="caption" aria-live="polite"></div>`;
     const laptop = $('#laptop'), screen = $('#screen'), track = $('#track'), tabs = $('#tabs'), dots = $('#dots'), caption = $('#caption');
     const prev = $('#prev'), next = $('#next');
 
-    const footHTML = p => p.links
+    const footHTML = p0 => { const p = lp(p0); return footHTML0(p); };
+    const footHTML0 = p => p.links
         ? p.links.map(l => `<a class="proj-link" href="${l.href}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('')
         : `<span class="proj-lock">🔒 ${p.private}</span>`;
     const chipsHTML = p => `<div class="chips">${p.stack.map(s => `<span class="chip">${s}</span>`).join('')}</div>`;
-    const slideHTML = (p, i, n) => `
-        <section class="slide ${p.color}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${p.title}">
+    const slideHTML = (p0, i, n) => { const p = lp(p0); return slideHTML0(p0, p, i, n); };
+    const slideHTML0 = (p0, p, i, n) => `
+        <section class="slide ${p.color}" role="group" aria-roledescription="slide" aria-label="${isBG() && BG ? BG.ui.slideOf(i + 1, n, p.title) : `${i + 1} of ${n}: ${p.title}`}">
             <div class="s-main">
-                <div class="s-top s-in" style="--k:0"><span class="s-cats">${p.cats.map(c => `<span>${label[c]}</span>`).join('')}</span></div>
+                <div class="s-top s-in" style="--k:0"><span class="s-cats">${p.cats.map(c => `<span>${label(c)}</span>`).join('')}</span></div>
                 <h3 class="s-in" style="--k:1">${p.title}</h3>
                 <p class="s-org s-in" style="--k:2">${p.org}</p>
                 <p class="s-blurb s-in" style="--k:3">${p.blurb}</p>
@@ -588,15 +616,15 @@ const PROJECTS = [
         $$('.tab', tabs).forEach((t, k) => { t.classList.toggle('on', k === idx); t.setAttribute('aria-selected', k === idx); });
         $$('.deck-dots button', dots).forEach((d, k) => d.classList.toggle('on', k === idx));
         prev.disabled = idx === 0; next.disabled = idx === list.length - 1;
-        const p = list[idx];     // on small screens the details sit under the laptop
-        caption.innerHTML = `<p>${p.blurb}</p>${chipsHTML(p)}<div class="s-link">${footHTML(p)}</div>`;
+        const p = lp(list[idx]);     // on small screens the details sit under the laptop
+        caption.innerHTML = `<p>${p.blurb}</p>${chipsHTML(p)}<div class="s-link">${footHTML0(p)}</div>`;
     }
 
     function render(next, keep) {
         list = next.slice();
         track.innerHTML = list.map((p, i) => slideHTML(p, i, list.length)).join('');
         tabs.innerHTML = list.map((p, i) => `<button type="button" role="tab" class="tab" data-i="${i}"><span aria-hidden="true">${p.icon}</span><em>${p.short}</em></button>`).join('');
-        dots.innerHTML = list.map((p, i) => `<button type="button" data-i="${i}" aria-label="Show ${p.title}"></button>`).join('');
+        dots.innerHTML = list.map((p, i) => `<button type="button" data-i="${i}" aria-label="${isBG() && BG ? BG.ui.showProject(lp(p).title) : 'Show ' + p.title}"></button>`).join('');
         go(keep ? Math.max(0, list.indexOf(keep)) : 0);
     }
     const visible = () => cat === 'all' ? order : order.filter(p => p.cats.includes(cat));
@@ -680,10 +708,13 @@ const PROJECTS = [
     }, { passive: false });
 
     // ---- filters (same pills as before): they decide which projects are on the laptop ----
-    bar.innerHTML = CATS.map(([k, name]) => {
-        const n = k === 'all' ? PROJECTS.length : PROJECTS.filter(p => p.cats.includes(k)).length;
-        return `<button type="button" class="filter${k === 'all' ? ' on' : ''}" data-k="${k}" aria-pressed="${k === 'all'}">${name}<b>${n}</b></button>`;
-    }).join('');
+    const buildFilters = () => {
+        bar.innerHTML = CATS.map(([k]) => {
+            const n = k === 'all' ? PROJECTS.length : PROJECTS.filter(p => p.cats.includes(k)).length;
+            return `<button type="button" class="filter${k === cat ? ' on' : ''}" data-k="${k}" aria-pressed="${k === cat}">${label(k)}<b>${n}</b></button>`;
+        }).join('');
+    };
+    buildFilters();
     bar.addEventListener('click', e => {
         const btn = e.target.closest('.filter');
         if (!btn) return;
@@ -692,11 +723,30 @@ const PROJECTS = [
         cat = k;
         const picked = visible();
         render(picked);
-        countEl.textContent = k === 'all' ? '' : `Showing ${picked.length} of ${PROJECTS.length} projects`;
+        countEl.textContent = countText(picked.length);
         screen.classList.remove('flash'); void screen.offsetWidth; screen.classList.add('flash');   // a little screen flicker
     });
 
+    const countText = n => cat === 'all' ? '' : isBG() && BG ? BG.ui.showing(n, PROJECTS.length) : `Showing ${n} of ${PROJECTS.length} projects`;
     render(order);
+
+    // language switch: redraw the slides, tabs, filters and the small interface texts (the open project stays open)
+    onLang(() => {
+        const u = UI(), keep = list[idx];
+        screen.setAttribute('aria-label', u ? u.screenLabel : 'Projects. Use the left and right arrow keys to change project.');
+        tabs.setAttribute('aria-label', u ? u.tabsLabel : 'Projects');
+        prev.setAttribute('aria-label', u ? u.prev : 'Previous project');
+        next.setAttribute('aria-label', u ? u.next : 'Next project');
+        $('#deckHint').textContent = u ? u.deckHint : 'Swipe the screen to flip through, or drag the tabs to rearrange them';
+        buildFilters();
+        render(list, keep);
+        countEl.textContent = countText(list.length);
+    });
+    if (isBG() && BG) {                         // first load in Bulgarian: the fixed texts of the deck
+        const u = BG.ui;
+        screen.setAttribute('aria-label', u.screenLabel); tabs.setAttribute('aria-label', u.tabsLabel);
+        prev.setAttribute('aria-label', u.prev); next.setAttribute('aria-label', u.next); $('#deckHint').textContent = u.deckHint;
+    }
 
     // the lid opens when the laptop scrolls into view
     if (reduceMotion) laptop.classList.add('open');
@@ -754,18 +804,19 @@ const PROJECTS = [
 
     const tabs = $('#skTabs'), stage = $('#skPanel'), sign = $('#skSign');
     let cur = -1, token = 0;
+    const ls = (s, i) => isBG() && BG && BG.skills[i] ? Object.assign({}, s, BG.skills[i]) : s;      // the shelf in the current language
 
     tabs.innerHTML = SKILLS.map((s, i) =>
-        `<button type="button" role="tab" class="sk-tab" id="skt${i}" data-i="${i}" aria-controls="skPanel"><span class="sk-ico" aria-hidden="true">${s.icon}</span><span class="sk-name">${s.short}</span></button>`).join('');
+        `<button type="button" role="tab" class="sk-tab" id="skt${i}" data-i="${i}" aria-controls="skPanel"><span class="sk-ico" aria-hidden="true">${s.icon}</span><span class="sk-name">${ls(s, i).short}</span></button>`).join('');
     const tabEls = $$('.sk-tab', tabs);
 
     function paint(i) {
-        const s = SKILLS[i];
+        const s = ls(SKILLS[i], i);
         sign.innerHTML = `<div><h3>${s.name}</h3><p>${s.blurb}</p></div>`;
         sign.classList.remove('swing'); void sign.offsetWidth; sign.classList.add('swing');
         stage.innerHTML = `<ul class="sk-grid">${s.items.map(([n, note], k) =>
             `<li class="sk" style="--k:${k}"><div class="sk-sway"><div class="sk-tag"><strong>${n}</strong>${note ? `<span>${note}</span>` : ''}</div></div></li>`).join('')}</ul>
-            ${i === 4 ? '<p class="sk-now"><b>Now learning</b> Harvard CS50AI: search, probabilistic reasoning, neural networks and NLP, in Python.</p>' : ''}`;
+            ${i === 4 ? `<p class="sk-now">${isBG() && BG ? BG.ui.nowLearning : '<b>Now learning</b> Harvard CS50AI: search, probabilistic reasoning, neural networks and NLP, in Python.'}</p>` : ''}`;
     }
 
     function show(i, focus) {
@@ -794,20 +845,28 @@ const PROJECTS = [
         if (e.key === 'End') { show(SKILLS.length - 1, true); e.preventDefault(); }
     });
     show(0);
+    onLang(() => {                                   // language switch: new shelf labels, repaint the open shelf without the drop animation
+        tabEls.forEach((t, k) => { $('.sk-name', t).textContent = ls(SKILLS[k], k).short; });
+        token++; paint(cur);
+    });
 })();
 
 /* ---------- contact: postmark with today's date, copy-email button, footer ---------- */
 (function contact() {
     const now = new Date();
-    const mon = now.toLocaleString('en-GB', { month: 'short', timeZone: 'Europe/London' }).toUpperCase();
-    const day = now.toLocaleString('en-GB', { day: '2-digit', timeZone: 'Europe/London' });
-    const year = now.toLocaleString('en-GB', { year: 'numeric', timeZone: 'Europe/London' });
-    $('#pmDate').textContent = `${day} ${mon}`; $('#pmYear').textContent = year; $('#year').textContent = year;
+    const paintDate = () => {
+        const mon = (isBG() && BG ? BG.months[+londonMonth(now) - 1] : now.toLocaleString('en-GB', { month: 'short', timeZone: 'Europe/London' })).toUpperCase();
+        const day = now.toLocaleString('en-GB', { day: '2-digit', timeZone: 'Europe/London' });
+        const year = now.toLocaleString('en-GB', { year: 'numeric', timeZone: 'Europe/London' });
+        $('#pmDate').textContent = `${day} ${mon}`; $('#pmYear').textContent = year; $('#year').textContent = year;
+    };
+    paintDate();
 
     const tick = () => { $('#footTime').textContent = now.constructor === Date ? new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : ''; };
     tick(); setInterval(tick, 30000);
 
     const btn = $('#copyEmail'), label = $('.copy-label', btn), status = $('#copyStatus');
+    const txt = () => isBG() && BG ? BG.ui : { copy: 'Copy my email', copied: 'Copied ✓', copyManual: 'Press Ctrl/Cmd+C', copiedStatus: e => e + ' copied to your clipboard' };
     let timer;
     btn.addEventListener('click', async () => {
         const email = btn.dataset.email;
@@ -821,10 +880,12 @@ const PROJECTS = [
         }
         clearTimeout(timer);
         btn.classList.toggle('done', ok);
-        label.textContent = ok ? 'Copied ✓' : 'Press Ctrl/Cmd+C';
-        status.textContent = ok ? email + ' copied to your clipboard' : email;
-        timer = setTimeout(() => { btn.classList.remove('done'); label.textContent = 'Copy my email'; status.textContent = ''; }, 2400);
+        label.textContent = ok ? txt().copied : txt().copyManual;
+        status.textContent = ok ? txt().copiedStatus(email) : email;
+        timer = setTimeout(() => { btn.classList.remove('done'); label.textContent = txt().copy; status.textContent = ''; }, 2400);
     });
+    onLang(() => { paintDate(); if (!btn.classList.contains('done')) label.textContent = txt().copy; });
+    label.textContent = txt().copy;
 })();
 
 /* ---------- scroll reveal ---------- */
@@ -886,22 +947,22 @@ const fmtHM = h => {
 
 function tickClock() {
     const now = new Date();
-    const parts = new Intl.DateTimeFormat('en-GB', {
+    const parts = new Intl.DateTimeFormat(LOCALE(), {
         timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-        weekday: 'short', day: 'numeric', month: 'short', timeZoneName: 'short'
+        weekday: 'short', day: 'numeric', month: 'short'
     }).formatToParts(now);
     const get = type => (parts.find(p => p.type === type) || {}).value;
     const hh = get('hour'), mm = get('minute');
+    // GMT or BST, always in English letters so it reads the same in both languages
+    const zone = (new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', timeZoneName: 'short' }).formatToParts(now).find(p => p.type === 'timeZoneName') || {}).value;
 
     $('#clock').textContent = `${hh}:${mm}`;
-    $('#dateline').textContent = `${get('weekday')} ${get('day')} ${get('month')} · ${get('timeZoneName')}`;
+    const monthName = isBG() && BG ? BG.months[+londonMonth(now) - 1] : get('month');   // Bulgarian short months come out as numbers, so they are spelled out
+    $('#dateline').textContent = `${get('weekday')} ${get('day')} ${monthName} · ${zone}`;
 
     const hour = +hh;
-    $('#greeting').textContent =
-        hour < 6  ? 'Probably asleep (or debugging) 🌙' :
-        hour < 12 ? 'Good morning! ☕' :
-        hour < 18 ? 'Good afternoon! 🌸' :
-        hour < 22 ? 'Good evening! ✨' : 'Winding down 🌙';
+    const greets = isBG() && BG ? BG.ui.greet : ['Probably asleep (or debugging) 🌙', 'Good morning! ☕', 'Good afternoon! 🌸', 'Good evening! ✨', 'Winding down 🌙'];
+    $('#greeting').textContent = hour < 6 ? greets[0] : hour < 12 ? greets[1] : hour < 18 ? greets[2] : hour < 22 ? greets[3] : greets[4];
 
     // sky + sunrise / sunset times (converted from UTC to London time)
     const sky = updateSky(now);
@@ -919,6 +980,7 @@ function tickClock() {
 }
 tickClock();
 setInterval(tickClock, 1000);
+onLang(tickClock);
 // switch the hand animations on only after the first position is set (no spin on load)
 requestAnimationFrame(() => requestAnimationFrame(() => { $('.analog').classList.add('ready'); $('.t-time').classList.add('ready'); }));
 
@@ -939,6 +1001,9 @@ const FACTS = [
     'I\'m a chronic overthinker and a perfectionist.'
 ];
 let lastFact = -1;
+const factText = n => isBG() && BG && BG.facts[n] ? BG.facts[n] : FACTS[n];
+onLang(() => { $('#fact').textContent = lastFact >= 0 ? factText(lastFact) : (isBG() && BG ? BG.ui.factDefault : EN_FACT_DEFAULT); });
+const EN_FACT_DEFAULT = $('#fact').textContent;
 $('#shuffle').addEventListener('click', () => {
     const dice = $('#shuffle');
     dice.classList.remove('roll'); void dice.offsetWidth; dice.classList.add('roll'); // restart the roll animation
@@ -947,5 +1012,43 @@ $('#shuffle').addEventListener('click', () => {
     lastFact = n;
     const el = $('#fact');
     el.style.opacity = 0;
-    setTimeout(() => { el.textContent = FACTS[n]; el.style.opacity = 1; }, 160);
+    setTimeout(() => { el.textContent = factText(n); el.style.opacity = 1; }, 160);
 });
+
+
+/* ---------- language switch (EN / БГ) ---------- */
+(function languageSwitch() {
+    if (!BG) { const b = $('#langBtn'); if (b) b.remove(); return; }
+    const btn = $('#langBtn');
+    const metaDesc = $('meta[name="description"]'), enTitle = document.title, enDesc = metaDesc ? metaDesc.content : '';
+
+    // text and attributes that live in index.html: remember the English, swap in the Bulgarian
+    function applyStatic() {
+        BG.STATIC.forEach(([sel, html]) => $$(sel).forEach(el => {
+            if (el._en === undefined) el._en = el.innerHTML;
+            el.innerHTML = isBG() ? html : el._en;
+        }));
+        BG.ATTRS.forEach(([sel, attr, val]) => $$(sel).forEach(el => {
+            el._enAttr = el._enAttr || {};
+            if (!(attr in el._enAttr)) el._enAttr[attr] = el.getAttribute(attr);
+            el.setAttribute(attr, isBG() ? val : el._enAttr[attr]);
+        }));
+        document.title = isBG() ? BG.title : enTitle;
+        if (metaDesc) metaDesc.content = isBG() ? BG.description : enDesc;
+        document.documentElement.lang = LANG;
+        btn.setAttribute('aria-label', isBG() ? BG.ui.langLabel : 'Switch language to Bulgarian');
+        $$('span', btn).forEach(s => s.classList.toggle('on', s.lang === LANG));
+    }
+
+    function setLang(l, save) {
+        if (l === LANG && !save) return;
+        LANG = l;
+        if (save) { try { localStorage.setItem('lang', l); } catch (e) {} }
+        applyStatic();
+        LANG_HOOKS.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+    }
+
+    btn.addEventListener('click', () => setLang(isBG() ? 'en' : 'bg', true));
+    if (isBG()) { applyStatic(); LANG_HOOKS.forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); }
+    else applyStatic();
+})();

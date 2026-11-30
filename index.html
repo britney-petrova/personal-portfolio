@@ -9,11 +9,24 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
-    <link rel="stylesheet" href="css/style.css?v=4">
+    <link rel="stylesheet" href="css/style.css?v=5">
 
-    <script>document.documentElement.classList.add('js');</script>
+    <script>
+        document.documentElement.classList.add('js');
+        /* choose the language before the page paints: ?lang=bg|en, then the saved choice, then the browser language */
+        (function () {
+            var l = '';
+            try {
+                var q = new URLSearchParams(location.search).get('lang');
+                if (q === 'bg' || q === 'en') { l = q; localStorage.setItem('lang', q); }
+                else l = localStorage.getItem('lang') || '';
+            } catch (e) {}
+            if (l !== 'bg' && l !== 'en') l = /^bg\b/i.test(navigator.language || '') ? 'bg' : 'en';
+            document.documentElement.lang = l;
+        })();
+    </script>
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -28,6 +41,7 @@
             <a href="#skills">Skills</a>
             <a href="#contact">Contact</a>
         </nav>
+        <button type="button" class="lang" id="langBtn" aria-label="Switch language to Bulgarian"><span class="on" lang="en">EN</span><span lang="bg">БГ</span></button>
     </header>
 
     <main id="main">
@@ -50,7 +64,7 @@
                     </h1>
 
                     <p class="hero-sub">
-                        Computer Science student and freelance web developer in London who builds
+                        <span id="heroLead">Computer Science student and freelance web developer in London who builds</span>
                         <span class="typed-wrap"><span id="typed">AI agents that ship</span><span class="caret"></span></span>
                     </p>
 
@@ -110,7 +124,7 @@
                             <text class="center" x="60" y="68" text-anchor="middle">✦</text>
                         </svg>
                         <h3 class="squiggle">The short version</h3>
-                        <p>I'm a Computer Science student at City St George's, University of London, fascinated by <mark>AI and LLMs</mark> and the kind of <mark>backend code</mark> that quietly does its job well. This summer I worked in Applied AI R&amp;D at Clarivate, after building production AI agents and data pipelines at Revenanas earlier in the year. I also work as a <mark>freelance web developer</mark>, building websites for clients alongside my degree.</p>
+                        <p>I'm a Computer Science student at City St George's, University of London, fascinated by <mark>AI and LLMs</mark> and the kind of <mark>backend code</mark> that quietly does its job well. This summer I worked in Applied AI R&amp;D at Clarivate, after building production AI agents and data pipelines at Revenanas earlier in the year. I also work as a <mark>freelance web developer</mark>, building websites for clients alongside my degree, in English or Bulgarian.</p>
                         <blockquote class="pull">I like turning messy, ambiguous problems into something people can actually use.</blockquote>
                         <p>Then I explain it clearly to whoever needs to hear about it. Away from the screen you'll find me at the gym, exploring the city (particularly cafes), deep in a book or a crime documentary, or on the badminton court.</p>
                     </div>
@@ -241,7 +255,7 @@
                     <div class="pc-card">
                         <div class="pc-msg">
                             <h3>Hello from London</h3>
-                            <p>I'm a Computer Science undergraduate looking for software engineering and AI internships and graduate roles, and I'm applying for MSc programmes. If you're hiring, need a website built (I freelance as a web developer), or you'd like to hear more about something I've built, my inbox is open.</p>
+                            <p>I'm a Computer Science undergraduate looking for software engineering and AI internships and graduate roles, and I'm applying for MSc programmes. If you're hiring, need a website built (I freelance as a web developer, in English or Bulgarian), or you'd like to hear more about something I've built, my inbox is open.</p>
                             <div class="pc-actions">
                                 <button type="button" class="btn primary" id="copyEmail" data-email="petrovabritney@gmail.com"><span class="copy-label">Copy my email</span></button>
                                 <a class="btn ghost" href="mailto:petrovabritney@gmail.com">Write an email <span>→</span></a>
@@ -268,6 +282,7 @@
                                 <li><span>linkedin</span><a href="https://www.linkedin.com/in/britney-petrova-1184a632b/" target="_blank" rel="noopener">britney-petrova ↗</a></li>
                                 <li><span>github</span><a href="https://github.com/britney-petrova" target="_blank" rel="noopener">britney-petrova ↗</a></li>
                                 <li><span>freelance</span><b>Web development</b></li>
+                                <li><span>languages</span><b>English · Bulgarian</b></li>
                                 <li><span>based in</span><b>London, UK</b></li>
                             </ul>
                         </div>
@@ -279,12 +294,13 @@
 
     <footer class="footer">
         <div class="wrap foot-in">
-            <p>Designed and built by Britney Petrova · <span id="year">2026</span></p>
-            <p class="foot-time">London <span id="footTime"></span></p>
+            <p><span id="footLead">Designed and built by Britney Petrova ·</span> <span id="year">2026</span></p>
+            <p class="foot-time"><span id="footCity">London</span> <span id="footTime"></span></p>
             <a href="#top" class="to-top">Back to top ↑</a>
         </div>
     </footer>
 
-    <script src="js/main.js?v=4"></script>
+    <script src="js/i18n.js?v=5"></script>
+    <script src="js/main.js?v=5"></script>
 </body>
 </html>
